@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0c2242">
+<title>Ramadan DM Risk Calculator (IDF-DAR 2026)</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DM Risk 2026">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  /* Layout: white letterhead (emblem + ministry lines) over a navy title bar; below it the 14 risk
+     elements laid out like the source table on the left and a sticky result panel on the right.
+     On phones: one column, with a score dock fixed to the bottom edge. */
+  --ink:#13233b;
+  --navy:#14345c;
+  --navy-deep:#0c2242;
+  --royal:#1f3f95;
+  --gold:#c09300;
+  --gold-ink:#7d6100;
+  --bg:#f1f4f8;
+  --card:#ffffff;
+  --line:#d5dbe5;
+  --line-soft:#e7ebf1;
+  --muted:#55617a;
+  --tint:#edf2fa;
+  --low:#2e7d4f;
+  --mod:#a85a08;
+  --high:#b3261e;
+  --low-tint:#e8f4ec;
+  --mod-tint:#fcf1e1;
+  --high-tint:#fbeae8;
+  --display:Georgia,"Times New Roman","Noto Serif",serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+h1,h2,h3,h4,p{margin:0}
+
+/* ---------- Masthead ---------- */
+.masthead{background:#fff}
+.letterhead{max-width:1180px;margin:0 auto;padding:16px 16px 14px;display:flex;align-items:center}
+.emblem{flex:none;display:block;height:98px;width:auto;margin-right:20px}
+.org-name{font:700 27px/1.15 var(--display);color:var(--navy-deep);letter-spacing:.01em}
+.org-dept{margin-top:7px;font-size:16px;font-weight:600;color:var(--ink)}
+.org-basis{margin-top:2px;font-size:14.5px;color:var(--muted)}
+.titlebar{background:var(--navy-deep);background-image:linear-gradient(90deg,#0c2242,#17406f);border-top:4px solid var(--gold);color:#fff}
+.titlebar-inner{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.titlebar h1{font:700 25px/1.25 var(--display);letter-spacing:.01em;margin-right:20px}
+.edition{font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#ecdca8}
+
+/* ---------- Page grid ---------- */
+.layout{max-width:1180px;margin:0 auto;padding:20px 16px 104px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+
+/* ---------- Elements sheet ---------- */
+.sheet{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:6px;box-shadow:0 6px 20px rgba(12,34,66,.06);min-width:0}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 12px;border-bottom:2px solid var(--navy)}
+.sheet-head h2{font:700 21px/1.2 var(--display);color:var(--navy)}
+.col-label{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:12px;white-space:nowrap}
+.sheet-intro{padding:12px 18px;font-size:14.5px;color:var(--muted);border-bottom:1px solid var(--line)}
+.ref-row{display:flex;flex-wrap:wrap;align-items:center;padding:12px 18px;background:#f8fafc;border-bottom:1px solid var(--line)}
+.ref-row label{font-size:14.5px;font-weight:600;margin-right:12px;margin-bottom:4px}
+.optional{font-weight:400;color:var(--muted)}
+.ref-row input{flex:1 1 220px;min-width:0;max-width:420px;font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid #b9c2d0;border-radius:4px;background:#fff}
+.ref-row input:focus{outline:2px solid var(--royal);outline-offset:1px;border-color:var(--royal)}
+
+.element{border-bottom:1px solid var(--line);scroll-margin-top:10px}
+.element:last-child{border-bottom:0}
+.el-head{display:flex;align-items:center;padding:14px 18px 11px}
+.el-num{flex:none;width:30px;height:30px;margin-right:12px;border-radius:4px;background:var(--navy);color:#fff;font:700 15px/30px var(--display);text-align:center;font-variant-numeric:lining-nums}
+.el-title{flex:1 1 auto;min-width:0;font:700 17.5px/1.3 var(--display);color:var(--royal)}
+.el-hint{font:400 14px/1.3 var(--body);color:var(--muted)}
+.el-status{flex:none;position:relative;width:22px;height:22px;margin-left:10px;border:1.5px solid #b4bdcb;border-radius:50%;background:#fff}
+.element.is-done .el-status{border-color:var(--low);background:var(--low)}
+.element.is-done .el-status::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.el-note{padding:0 18px 10px 60px;font-size:14px;color:var(--muted)}
+.sub-title{padding:9px 18px 8px 60px;font:700 15px/1.3 var(--display);color:var(--royal);background:#f6f8fb;border-top:1px solid var(--line-soft);scroll-margin-top:10px}
+.sub-note{padding:0 18px 9px 60px;font-size:14px;color:var(--muted);background:#f6f8fb}
+
+.opt{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:46px;padding:9px 18px 9px 60px;border-top:1px solid var(--line-soft);cursor:pointer}
+.opt:hover{background:#f6f8fc}
+.opt input{width:19px;height:19px;margin:0;cursor:pointer;accent-color:var(--navy)}
+.opt-label{font-size:15.5px;line-height:1.35}
+.opt-score{min-width:50px;padding:3px 8px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--navy);font-size:15px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums lining-nums}
+.opt.is-selected{background:var(--tint);box-shadow:inset 4px 0 0 var(--navy)}
+.opt.is-selected .opt-label{font-weight:600}
+.opt.is-selected .opt-score{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt input:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+
+.subtotal{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 10px 60px;border-top:1px solid var(--line);background:#f6f8fb;font-size:14.5px;font-weight:600;color:var(--navy)}
+.subtotal-value{min-width:50px;text-align:center;font-size:15.5px;font-variant-numeric:tabular-nums lining-nums}
+.advisory{padding:10px 18px 10px 60px;border-top:1px solid #efd7ae;background:var(--mod-tint);color:#6b3a05;font-size:14.5px}
+.advisory p + p{margin-top:4px}
+.sheet-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 6px 6px}
+.sheet-foot span{font-size:14px;color:var(--muted);margin:4px 12px 4px 0}
+
+/* ---------- Result ---------- */
+.result{min-width:0;scroll-margin-top:10px}
+.result-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;box-shadow:0 8px 26px rgba(12,34,66,.09);padding-bottom:16px}
+.result-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 0}
+.result-head h2{font:700 21px/1.2 var(--display);color:var(--navy)}
+.result-date{font-size:13.5px;color:var(--muted);margin-left:12px;text-align:right}
+.ref-echo{padding:4px 18px 0;font-size:14px;color:var(--muted);overflow-wrap:break-word;word-wrap:break-word}
+.score-block{padding:12px 18px 14px}
+.score-label{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.score-value{font:700 62px/1.05 var(--display);color:var(--navy);font-variant-numeric:tabular-nums lining-nums}
+.score-value.is-provisional{color:#8792a6}
+.progress-text{margin-top:2px;font-size:14px;color:var(--muted)}
+.progress-bar{height:6px;margin-top:8px;border-radius:3px;background:var(--line-soft);overflow:hidden}
+.progress-bar span{display:block;height:100%;width:0;background:var(--navy)}
+
+.verdict{margin:0 18px;padding:14px 16px;border-radius:4px;background:#e8edf4;color:var(--navy)}
+.verdict-title{font:700 21px/1.2 var(--display);letter-spacing:.06em}
+.verdict-sub{margin-top:3px;font-size:14.5px}
+.verdict[data-level="low"]{background:var(--low);color:#fff}
+.verdict[data-level="moderate"]{background:var(--mod);color:#fff}
+.verdict[data-level="high"]{background:var(--high);color:#fff}
+
+.tiers{list-style:none;margin:12px 18px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tiers li{padding:7px 4px 8px;border:1px solid var(--line);border-top:4px solid var(--line);border-radius:4px;background:#fff;text-align:center;font-size:13px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
+.tiers b{display:block;font-size:13px;color:var(--ink)}
+.tiers li[data-level="low"]{border-top-color:var(--low)}
+.tiers li[data-level="moderate"]{border-top-color:var(--mod)}
+.tiers li[data-level="high"]{border-top-color:var(--high)}
+.tiers li.is-active{color:var(--ink);font-weight:600}
+.tiers li.is-active[data-level="low"]{background:var(--low-tint);border-color:var(--low)}
+.tiers li.is-active[data-level="moderate"]{background:var(--mod-tint);border-color:var(--mod)}
+.tiers li.is-active[data-level="high"]{background:var(--high-tint);border-color:var(--high)}
+.band-note{margin:10px 18px 0;padding:9px 12px;border-left:3px solid var(--gold);background:#faf6e8;font-size:14px;color:#4d3d05}
+
+.missing{margin:14px 18px 0}
+.missing-label{display:block;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.missing-chips{display:flex;flex-wrap:wrap;margin:-3px}
+.chip{margin:3px;min-width:40px;min-height:34px;padding:4px 10px;border:1px solid #b4bdcb;border-radius:4px;background:#fff;color:var(--navy);font:600 14.5px var(--body);font-variant-numeric:tabular-nums lining-nums;cursor:pointer}
+.chip:hover{background:var(--tint);border-color:var(--navy)}
+
+.advice{margin:16px 18px 0}
+.advice section + section{margin-top:12px}
+.advice h3,.breakdown-wrap h3{font:700 16px/1.3 var(--display);color:var(--navy);padding-bottom:5px;margin-bottom:7px;border-bottom:1px solid var(--line)}
+.advice p,.advice li{font-size:15px}
+.advice ol{margin:4px 0 0;padding-left:22px}
+.advice li + li{margin-top:4px}
+.advice-lead{font-weight:600}
+
+.breakdown-wrap{margin:18px 18px 0}
+.breakdown{width:100%;border-collapse:collapse;font-size:14px}
+.breakdown th,.breakdown td{padding:7px 0;border-top:1px solid var(--line-soft);text-align:left;vertical-align:top;font-weight:400}
+.breakdown tbody tr:first-child th,.breakdown tbody tr:first-child td{border-top:0}
+.breakdown td.num{width:56px;padding-left:10px;text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
+.bd-title{display:block;font-weight:600;color:var(--ink)}
+.bd-choice{display:block;color:var(--muted)}
+.bd-choice.is-empty{font-style:italic}
+.breakdown tfoot th,.breakdown tfoot td{border-top:2px solid var(--navy);padding-top:9px;font-weight:700;color:var(--navy);font-size:15px}
+
+.card-foot{margin-top:16px}
+.actions{display:flex;flex-wrap:wrap;margin:0 15px}
+.btn{margin:3px;min-height:42px;padding:9px 14px;border:1px solid var(--navy);border-radius:4px;background:#fff;color:var(--navy);font:600 14.5px var(--body);cursor:pointer}
+.btn:hover{background:var(--tint)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-deep)}
+.btn-quiet{border-color:#b4bdcb}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:disabled:hover{background:#fff}
+.btn-primary:disabled:hover{background:var(--navy)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+.dock-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.action-note{margin:6px 18px 0;font-size:13.5px;color:var(--muted)}
+.action-note:empty{display:none}
+
+/* ---------- Footer ---------- */
+.colophon{border-top:1px solid var(--line);background:#fff}
+.colophon-inner{max-width:1180px;margin:0 auto;padding:18px 16px 110px;font-size:13.5px;color:var(--muted)}
+.colophon p{max-width:95ch}
+.colophon p + p{margin-top:8px}
+.colophon strong{color:var(--ink)}
+
+/* ---------- Phone dock ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;padding:9px 14px;background:var(--navy-deep);border-top:3px solid var(--gold);color:#fff;box-shadow:0 -4px 16px rgba(12,34,66,.18)}
+.dock[data-level="low"]{background:var(--low)}
+.dock[data-level="moderate"]{background:var(--mod)}
+.dock[data-level="high"]{background:var(--high)}
+.dock-score{flex:none;min-width:54px;margin-right:12px;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums lining-nums}
+.dock-text{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.3}
+.dock-text b{display:block;font-size:14.5px;letter-spacing:.03em}
+.dock-btn{flex:none;margin-left:10px;min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.85);border-radius:4px;background:transparent;color:#fff;font:600 14px var(--body);cursor:pointer}
+
+noscript p{max-width:1180px;margin:16px auto;padding:12px 16px;background:var(--high-tint);color:var(--high);font-weight:600}
+
+/* ---------- Wide screens ---------- */
+@media (min-width:1000px){
+  .layout{grid-template-columns:minmax(0,1fr) 410px;align-items:start;padding-bottom:28px}
+  .result{position:-webkit-sticky;position:sticky;top:14px}
+  .result-card{max-height:calc(100vh - 28px);overflow:auto;padding-bottom:0}
+  .card-foot{position:-webkit-sticky;position:sticky;bottom:0;padding:9px 0 11px;background:#fff;border-top:1px solid var(--line)}
+  .dock{display:none}
+  .colophon-inner{padding-bottom:24px}
+}
+
+/* ---------- Phones ---------- */
+@media (max-width:560px){
+  .letterhead{padding:12px 14px 11px}
+  .emblem{height:76px;margin-right:14px}
+  .org-name{font-size:21px}
+  .org-dept{font-size:14.5px;margin-top:5px}
+  .org-basis{font-size:13px}
+  .titlebar h1{font-size:20.5px}
+  .edition{font-size:11.5px}
+  .layout{padding-left:10px;padding-right:10px;padding-top:14px}
+  .sheet-head,.sheet-intro,.ref-row,.el-head,.sheet-foot{padding-left:14px;padding-right:14px}
+  .opt,.subtotal,.advisory{padding-left:14px;padding-right:14px}
+  .el-note,.sub-title,.sub-note{padding-left:14px;padding-right:14px}
+  .el-title{font-size:16.5px}
+  .opt-label{font-size:15px}
+  .score-value{font-size:54px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important}
+}
+
+/* ---------- Print: the result only, as a one-page record ---------- */
+@media print{
+  @page{margin:10mm 14mm}
+  html,body{background:#fff}
+  body{font-size:10pt;line-height:1.4}
+  .sheet,.dock,.card-foot,.missing,.screen-only,noscript{display:none!important}
+  .letterhead{padding:0 0 6px}
+  .emblem{height:54px;margin-right:14px}
+  .org-name{font-size:17pt}
+  .org-dept{font-size:10.5pt;margin-top:3px}
+  .org-basis{font-size:9.5pt;margin-top:1px}
+  .titlebar{background:#fff!important;background-image:none!important;color:var(--navy-deep);border-top:2.5px solid var(--navy-deep);border-bottom:1px solid var(--navy-deep)}
+  .titlebar-inner{padding:4px 0}
+  .titlebar h1{font-size:14pt}
+  .edition{color:var(--muted);font-size:8pt}
+  .layout{display:block;max-width:none;padding:8px 0 0}
+  .result{position:static}
+  .result-card{max-height:none!important;overflow:visible!important;border:0;box-shadow:none;padding-bottom:0}
+  .result-head{padding:0}
+  .result-head h2{font-size:13pt}
+  .result-date,.ref-echo{font-size:9.5pt}
+  .ref-echo{padding:2px 0 0}
+  .score-block{float:left;width:38mm;padding:5px 0 6px}
+  .score-label{font-size:8pt}
+  .score-value{font-size:30pt}
+  .progress-bar,.progress-text{display:none}
+  .verdict,.tiers,.band-note,.advice,.breakdown-wrap{margin-left:0;margin-right:0}
+  .verdict{margin-top:8px;margin-left:40mm;padding:8px 12px;background:#fff!important;border:2px solid currentColor;color:var(--navy)}
+  .verdict[data-level="low"]{color:var(--low)}
+  .verdict[data-level="moderate"]{color:var(--mod)}
+  .verdict[data-level="high"]{color:var(--high)}
+  .verdict-title{font-size:14pt}
+  .verdict-sub{font-size:10pt;margin-top:1px}
+  .tiers{clear:both;margin-top:0;padding-top:8px}
+  .tiers li{padding:3px 4px 4px;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tiers b{font-size:8.5pt}
+  .band-note{font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .advice{margin-top:8px}
+  .advice section + section{margin-top:6px}
+  .advice h3,.breakdown-wrap h3{font-size:11pt;padding-bottom:2px;margin-bottom:4px}
+  .advice p,.advice li{font-size:9.5pt}
+  .advice ol{margin-top:2px}
+  .advice li + li{margin-top:1px}
+  .breakdown-wrap{margin-top:8px}
+  .breakdown{font-size:9pt}
+  .breakdown th,.breakdown td{padding:2px 0}
+  .bd-title,.bd-choice{display:inline}
+  .bd-title::after{content:": "}
+  .bd-choice + .bd-choice::before{content:" + "}
+  .breakdown tfoot{display:table-row-group}
+  .breakdown tfoot th,.breakdown tfoot td{font-size:10pt;padding-top:5px}
+  .breakdown tr,.advice section{page-break-inside:avoid;break-inside:avoid}
+  .colophon{border-top:1px solid #999;margin-top:8px;page-break-inside:avoid;break-inside:avoid}
+  .colophon-inner{padding:5px 0 0;font-size:7.5pt}
+  .colophon p{max-width:none}
+  .colophon p + p{margin-top:3px}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="letterhead">
+    <img class="emblem" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iNjAwIiBoZWlnaHQ9IjgxNS4xNDMiIHZpZXdCb3g9IjAgMCA2MDAgODE1LjE0MyI+PGRlZnM+PGNsaXBQYXRoIGlkPSJjIiBjbGlwUGF0aFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjYzA5MzAwIiBzdHJva2Utd2lkdGg9Ii4yNDIiIGQ9Im0gLTEwOS40NDg1NCwxODEuNTI4MyBjIC0wLjA3NDMsMC4wMDUgLTAuMTQ5MDQsMC4wMDcgLTAuMjI0MjksMC4wMDcgLTEuNjQxODcsMCAtNS40NTU0NCwtMC44NDIzOCAtNi45MjU0NywtMi4xMDUzNCAtMS41Mzk3NCwxLjE2NjY4IC01LjQxNjI4LDIuMTA1MzQgLTcuMDMxNTYsMi4xMDUzNCAtMC4wNzU4LDAgLTAuMTUwNjIsLTAuMDA5IC0wLjIyNDgxLC0wLjAyMjkgLTAuMDA0LDAuMzY3OTggMC4wMTU0LDAuNzQ5NDEgMC4wMzgyLDEuMDk2MzMgMC4wODU1LDEuMjk2NjcgMC4zMTI5LDIuNTk3OTQgMC42NTgxOCwzLjg1MDIyIDEuMDg2OTMsMy45NDA5NiAzLjMxMTUyLDcuMjkwMDYgNi41MDEzNCw5LjgzMDU5IDMuMTkyNDYsLTIuNTQyNjUgNS40MTk3MywtNS44OTQ5MiA2LjUwOTAyLC05LjgzODggMC4zNDU4MywtMS4yNTE5OCAwLjU3Mzk4LC0yLjU1MzE1IDAuNjYwMjYsLTMuODQ5NjggMC4wMjAyLC0wLjM2Mjk5IDAuMDQwNCwtMC44MDc0NyAwLjAzOTEsLTEuMDcyNzYgeiIvPjwvY2xpcFBhdGg+PC9kZWZzPjxnIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2MwOTMwMCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzUuMjEyNTUzLDY0MS41Nzg1MykgdHJhbnNsYXRlKC0xODkuMzYxNjYsLTExMDMuMDQyKSI+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSI1LjQ1IiBkPSJtIDQ1Ny42MDIwOCw4NzkuMzQzOTkgMjkzLjgyMiwyNzIuNzYyMDEgLTIwLjkxOCwtNDk1LjM4MDAyIGMgLTMuMDczLC03NS4wNzggLTY4LjMxNiwtNTcuODUzIC0xMTUuNzA5LC0zMC43NyAtNDguMDEsMzAuNzcgLTEwMi43ODMsMzAuNzcgLTE2MC42NDgsMTAuNDU0IC01Ny44NTIsMjAuMzE1IC0xMTIuNjI5LDIwLjMxNSAtMTYwLjY0LC0xMC40NTUgLTQ3LjM4OCwtMjcuMDggLTExMi42MjQsLTQ0LjMwOCAtMTE1LjcwNCwzMC43NyBsIC0yMC45MzEsNDk1LjM4MTAyIHoiLz48cGF0aCBpZD0iYSIgZmlsbD0iI2MwOTMwMCIgc3Ryb2tlPSJub25lIiBkPSJtIDM5My40NywyNDYuNDkgLTQuNzM0LDExMi4zMiAtOC4wMzUsNy4xNjggNC44NzksLTExNS40NyBjIDIuMjk0LC0xLjU3OCA2LjMxMywtNC4wMTcgNy44OSwtNC4wMTcgeiBtIDkuNjIsOC4wNCAtNC4wMTcsOTMuOTU1IC04LjAzMiw4LjIyIDQuODc3LC0xMDguNDkgYyAxLjU3OSwxLjU3NyA2LjMxNCw1LjQ1IDcuMTcyLDYuMzEgeiBtIDguNzUsNy4xNyAtMy4xNTUsNzguMzYyIC02LjQ1NSw2LjMxIDQuMDE4LC04OS40MDYgYyAxLjU3NCwxLjU3OCA0LjczLDMuODc0IDUuNTkyLDQuNzM0IHogbSA5LjQ3LDQuMDIgLTMuMTU2LDY2Ljc4NyAtNi4zMTMsNS4xMiAzLjE1NiwtNzQuMzQ1IGMgMS41NzksMC43MTcgNC43MzUsMi40MzggNi4zMTMsMi40MzggeiBtIDguNzUsMCAtMi4yOTcsNTUuNjU3IC02LjQ1NSw2LjMxMyAyLjQ0LC02MS4yNTIgYyAxLjU3NSwwIDUuNTkzLDAgNi4zMTIsLTAuNzE4IHoiIHRyYW5zZm9ybT0ibWF0cml4KDQuMjkwMTIsMCwwLDQuMjkwMTIsLTE0NzYuNDI3OSwtNDE3Ljk4OTAxKSIvPjx1c2UgeGxpbms6aHJlZj0iI2EiIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIHRyYW5zZm9ybT0ibWF0cml4KC0xLDAsMCwxLDkwOC4yNTQxNyw1LjEyNjU2MjRlLTcpIi8+PHBhdGggZmlsbD0iI2MwOTMwMCIgc3Ryb2tlLXdpZHRoPSI0LjYwNyIgZD0ibSA0NjcuNjg0MDgsOTMzLjY1Njk5IDQxLjI0LDE4Ny43MTUwMSAtMTMuNTQ3LDEzLjUzNiAtMTQuMTU0LC0xMC40NjMgLTIzLjM5LC0xNjcuMzkyMDEgOS44NDksMTY3LjM5MjAxIC0xMy41NDQsMTcuMjI4IC0xMy41NCwtMTcuMjI4IDkuODUsLTE2Ny4zOTIwMSAtMjMuMzgzLDE2Ny4zOTIwMSAtMTQuMTY4LDEwLjQ2MyAtMTMuNTMzLC0xMy41MzYgNDEuMjMzLC0xODcuNzE2MDEgaCAyNy4wODcgeiIvPjxnIGlkPSJiIiBmaWxsPSJub25lIiBzdHJva2U9IiNjMDkzMDAiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4yNyI+PHBhdGggZmlsbD0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1LjEwMSIgZD0ibSA1ODcuNzMyLC0zMC40MDUgLTgxLjg1NiwyOTAuNDYzIDExMi42MzcsMTcuMjM2IDQ3Ljk5OCwtMjE4LjQ3IC03OC43OCwtODkuMjMgeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIyNS45Mjc5Miw4ODEuNjA1OTkpIi8+PHBhdGggc3Ryb2tlLXdpZHRoPSI1LjQ0OCIgZD0ibSA1NjAuNjYxLDY4LjY5NyA5Ljg0OCwyMy45OTQgNTMuMjE5LC01MC44MyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIyNS45Mjc5Miw4ODEuNjA1OTkpIi8+PHBhdGggc3Ryb2tlLXdpZHRoPSI1LjQ0OCIgZD0iTSA1OTcuNTEzLDguNTUgNjA4LjY0OSwxMTIuOTk3IDY0Mi41LDY4LjY4OCBtIC0xMy41NCwxNy4yMTIgMTguNDksNjMuODE2IG0gNy4yNSwtMjMuNDQ2IC0zNy40LDU2LjgwNiBtIDExLjY2NSw1Ni42OTggLTExLjk3LC01Ni42MiAtMTAuNDUsLTU3LjU4NyAtMjUuMDU2LDMzLjkzIC0xMC45ODksLTM5LjEyMSAtMzUuMDcsMzUuOTcxIDE3LjgzNiw2NS40MjkgMjQuNjE1LC00MC40NzcgMTMuNTM4LDQxLjIzOCAyNS4yNywtMzkuMzA3IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjI1LjkyNzkyLDg4MS42MDU5OSkiLz48cGF0aCBzdHJva2Utd2lkdGg9IjUuNDQ4IiBkPSJtIDUyOS44NTgsMjUzLjMwMSAyMi43MzYsLTMxLjkzNCAxNC44MTMsNDkuMTUyIDIwLjMxLC0zNC40NiAxMy41NDcsNDEuMjQ0IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjI1LjkyNzkyLDg4MS42MDU5OSkiLz48L2c+PHVzZSB4bGluazpocmVmPSIjYiIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdHJhbnNmb3JtPSJtYXRyaXgoLTEsMCwwLDEsOTA4LjI1NDE3LDUuMTI2NTYyNGUtNykiLz48ZyBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4yNyI+PHBhdGggc3Ryb2tlLXdpZHRoPSIxMC4yMDIiIGQ9Im0gNDUzLjc2NTc0LDEyNzEuNTA1IGMgODUuNTU4LDAgMTY3LjQxOCwtNi43NjkgMjE1LjQyLC0yMC4zMSAyMC4zMTYsLTMuNjg0IDIwLjMxNiwtMTQuMTQ3IDIwLjMxNiwtMjcuNjk0IDIwLjMxNSwtNi43NjggOS44NDUsLTMwLjc2MiAyNCwtMzAuNzYyIC0xNC4xNTUsMy43IC0xNy4yMjgsLTI0IC0zNC40NjIsLTIwLjI5OSAwLC0yNC4wMSAtMjQuMDA2LC0yNy4wODMgLTQ0LjMxNywtMjAuMzI1IC00MC42MjYsMTMuNTQ2IC0xMTIuNjM3LDE2LjYyNSAtMTgwLjk1OCwxNi42MjUgLTY4LjMxNiwtMy4wNzkgLTEzOS43MTYsLTMuMDc5IC0xODAuOTUzLC0xNi42MjUgLTIwLjMxLC02Ljc1OCAtNDQuMzA0LC0zLjY4NSAtNDQuMzA0LDIwLjMyNSAtMTcuMjM5LC0zLjcgLTIwLjMxNSwyNCAtMzQuNDY3LDIwLjMgMTQuMTUyLDAgMy42ODcsMjMuOTkzIDI0LDMwLjc2MSAwLDEzLjU0NyAwLDI0LjAxIDIwLjkyNiwyNy42OTQgNDcuMzg1LDEzLjU0MSAxMjkuMjUzLDIwLjMxIDIxNC43OTgsMjAuMzEgeiIvPjxwYXRoIHN0cm9rZS13aWR0aD0iNS40NDgiIGQ9Im0gNTYzLjc1LDI2MC4wMzYgYyAyNy42OSwzLjY5NSA1OC40NjYsNi43NjkgODIuNDc4LDMuNjk1IDEzLjUyOCwwIDIzLjM3OCwyMy4zODMgLTMuNzAxLDI3LjA4MyAtMjMuOTk1LDMuMDY4IC02MS41NDIsMCAtODEuODU2LC0zLjcgLTE3LjIzMywtMy4wNzggLTU0Ljc3NiwtOS44NDQgLTc4Ljc4MywtMTYuNjI1IC0yNC4wMDMsLTEwLjQ1MiAtNi43NjIsLTMwLjc1MSA2Ljc2NiwtMjcuNjggMjAuOTMxLDYuNzY1IDQ4LjAxNSwxMy41NCA3NS4wOTksMTcuMjI4IHogbSAyMzIuNjUzLDAgYyAtMjcuNywzLjY5NSAtNTguNDY2LDYuNzY5IC04MS44NiwzLjY5NSAtMTQuMTYsMCAtMjQuMDA4LDIzLjM4MyAzLjA3NywyNy4wODMgMjQuMDA1LDMuMDY4IDYxLjU1LDAgODEuODQ3LC0zLjcgMTcuMjQyLC0zLjA3OCA1NC43OCwtOS44NDQgNzguNzg0LC0xNi42MjUgMjQuMDEsLTEwLjQ1MiA2Ljc4LC0zMC43NTEgLTYuNzY3LC0yNy42OCAtMjAuOTI2LDYuNzY1IC00OC4wMDYsMTMuNTQgLTc1LjA4MSwxNy4yMjggeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIyNS45Mjc5Miw4ODEuNjA1OTkpIi8+PHBhdGggc3Ryb2tlLXdpZHRoPSIzLjgyMiIgZD0ibSA0ODUuNTg0LDI1My4zMDEgYyA2Ljc3OCwwIDE3LjIzNiwzLjA3OSAyMC4zMTUsNi43NjYgbCAtMjAuMzM1LC02Ljc3OSB6IG0gMzMuODA2LDEwLjQ2OCBjIDMuNjk3LDAgMTcuMjM5LDMuMDczIDI0LjAwNyw2Ljc1OCBsIC0yNC4wMjUsLTYuNzc5IHogbSAxMjMuMTI3LDEzLjUxNCBjIC02Ljc2OSwwIC0yMC4zMSwwIC0yMy45OTQsMy4wNjggbCAyMy45ODIsLTMuMDg5IHogbSAtMzcuNTM5LDAgYyAtMy42ODQsLTMuNyAtMTcuMjMxLC0zLjcgLTIzLjk5NywwIGggMjMuOTgyIHogTSA4NzQuNTcsMjUzLjMwMSBjIC02Ljc2OSwwIC0xNi42MjMsMy4wNzkgLTIwLjMxNiw2Ljc2NiB6IG0gLTMzLjg1LDEwLjQ2OCBjIC0zLjY5LDAgLTE3LjIzNCwzLjA3MyAtMjQuMDA0LDYuNzU4IGwgMjQuMDI0LC02Ljc3OSB6IG0gLTEyMy4xMjYsMTMuNTE0IGMgNi43NzYsMCAyMC4zMTQsMCAyNC4wMDQsMy4wNjggbCAtMjQuMDI0LC0zLjA4OSB6IG0gMzcuNTM4LDAgYyAzLjY5LC0zLjcgMTcuMjQsLTMuNyAyNC4wMDUsMCBoIC0yNC4wMjUgeiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIyNS45Mjc5Miw4ODEuNjA1OTkpIi8+PHBhdGggZmlsbD0iI2MwOTMwMCIgZD0ibSA2MDIuNzU1MzEsMTE4MC40NTk5IGMgLTMuNzI0MzIsMC41NzQ1IC01LjU4NjQ4LDMuMDE1OCAtNS4wMjc4Myw1LjYwMDkgMC43NDQ4NiwzLjAxNjEgMy45MTA1NSw0LjQ1MjEgNy4yNjI0Myw0LjAyMTQgMy43MjQzMywtMC41NzQ2IDUuNTg2NDgsLTMuMTU5NiA0Ljg0MTYxLC01Ljc0NDggLTAuNzQ0ODYsLTIuNzI4NyAtMy45MTA1NCwtNC4zMDg0IC03LjA3NjIxLC0zLjg3NzUgeiBtIC0xMi4yOTAyNiwzMy40NjI1IGMgMS42NzU5NCw3LjE4MDQgNi44ODk5OSw4LjQ3MyAxNy4zMTgwOSw3LjE4MDQgMC41NTg2NiwtMC4xNDM3IDEuNjc1OTYsLTAuMjg3IDMuMTY1NjgsLTAuNDMwOCAwLjkzMTA3LC0wLjE0MzYgMS44NjIxNywtMC4yODcyIDIuOTc5NDUsLTAuNDMwOCBsIDEuNDg5NzMsNi4xNzU0IGMgLTEzLjQwNzU2LDEuNzIzNCAtMjcuMDAxMzMsMy40NDY4IC00MC41OTUwOSw0Ljg4MjkgbCAtOC4wMDczLC00Ni41MzEyIC02LjcwMzc3LDQuNDUyMSBjIC0yLjA0ODM4LDEuNzIzMyAtMi45Nzk0NiwzLjczNCAtMi42MDcwNSw2LjAzMTkgbCA1Ljc3MjcxLDM3LjE5NjEgYyAtNy40NDg2MywwLjU3NDUgLTE0Ljg5NzI5LDEuMjkyNyAtMjIuMzQ1OTQsMS43MjM0IGwgLTIuMDQ4MzgsLTE2LjgwMjggYyAtNS4yMTQwNCwyLjQ0MTQgLTguMTkzNDksNC4wMjEyIC04LjkzODM2LDQuNTk1NyAtMS4zMDM1MSwxLjAwNTIgLTEuODYyMTcsMi40NDE0IC0xLjY3NTkzLDQuMzA4MyAwLjE4NjI0LDEuNTc5OSAwLjc0NDg2LDUuMDI2NSAxLjExNzI5LDguNjE3IC0yLjc5MzI0LDAuMjg3MSAtNS40MDAyNywwLjQzMDcgLTguMzc5NzIsMC41NzQ0IGwgLTEuMTE3MywtMTMuOTMwNiBjIC01Ljc3MjcxLDIuNTg0OSAtOC43NTIxOCwzLjg3NzYgLTkuMTI0Niw0LjE2NDkgLTEuMzAzNTMsMC44NjE2IC0xLjg2MjE1LDIuNTg0OSAtMS42NzU5NCw0Ljg4MjkgMCwwLjcxNzkgMC4xODYyMiwyLjQ0MTMgMC41NTg2NSw1LjMxMzcgLTIuNzkzMjQsMC4xNDM3IC01LjU4NjQ5LDAuMjg3MSAtOC41NjU5NywwLjI4NzEgbCAtMC41NTg2MiwtOS45MDk0IC03LjQ0ODY0LDIuODcyNCBjIC0zLjUzODExLDEuMjkyNCAtMy43MjQzNCwyLjU4NSAtMy41MzgxMSw3LjMyNDMgLTcuNDQ4NjQsMC4xNDM4IC0xNS4wODM1MSwwLjI4NzMgLTIyLjUzMjE1LDAuMjg3MyB2IC0xMC4xOTY3IGMgMCwtMy4xNTk2IC0yLjYwNzAxLC01Ljg4ODMgLTYuMzMxMzQsLTUuODg4MyAtMTQuMzM4NjUsLTAuMjg3MiAtMjguNDkxMDcsLTAuNTc0NSAtNDIuODI5NywtMS4xNDkgLTUuMDI3ODQsLTAuMjg3MiAtOS42ODMyNCwxLjcyMzQgLTExLjM1OTE5LDMuNzM0MSBsIDMuNTM4MTIsLTM1LjE4NTYgYyAtNS4wMjc4NCwxLjg2NyAtNy40NDg2NywyLjg3MjIgLTcuNjM0ODgsMi44NzIyIC0yLjQyMDgsMS40MzYyIC0zLjkxMDU0LDMuMTU5NyAtNC4wOTY3Myw1LjMxMzcgbCAtNC40NjkyMiwzNy45MTQ0IGMgLTguMDA3MywtMC41NzQzIC0xNS44MjgzNSwtMS4yOTI1IC0yMy44MzU2NSwtMi4wMTA3IGwgMi40MjA4LC0xNS41MTAzIGMgLTYuNzAzNzYsMi41ODUgLTEwLjQyODA5LDQuMzA4NCAtMTEuMTcyOTUsNS4wMjY3IC0wLjkzMTEsMS4wMDUyIC0xLjg2MjE3LDQuMTY0NyAtMi43OTMyMiw5LjQ3ODUgLTEwLjYxNDM0LC0xLjI5MjYgLTIxLjIyODY2LC0yLjQ0MTQgLTMxLjg0Mjk5LC0zLjg3NzcgbCAyLjIzNDYxLC05Ljc2NTkgLTcuMjYyNDMsMS40MzYzIGMgLTMuMzUxOTEsMC43MTgxIC01LjQwMDI4LDEuNTc5NyAtNi41MTc1NywyLjU4NTEgLTEuMzAzNTEsMS4xNDg5IC0yLjIzNDU5LDMuMDE1OSAtMi43OTMyNCw1LjYwMDkgLTAuMTg2MjMsMC41NzQ2IC0xLjExNzMsNS40NTc1IC0xLjMwMzUxLDYuMDMxOCAtMS42NzU5NCw2LjE3NTUgLTQuODQxNjIsOS43NjU4IC0xMy41OTM3OSw4LjMyOTggLTEyLjQ3NjQ3LC0yLjE1NDMgLTEwLjYxNDMyLC04LjE4NjEgLTkuNDk3MDEsLTE3LjUyMTIgLTIuMjM0NiwwIC00LjQ2OTIsMS4wMDU0IC02LjUxNzU2LDMuMTU5NiAtMS44NjIxNSwxLjg2NjkgLTIuOTc5NDgsMy43MzQxIC0zLjUzODEsNS42MDEgLTEuMzAzNTMsNC4xNjUgMCw4LjA0MjUgNC4wOTY3NSwxMS42MzI4IDMuNzI0MzEsMy4xNTk2IDguNTY1OTQsNS4zMTM4IDE0Ljg5NzI5LDYuMzE5MyA2LjMzMTMzLDEuMDA1MiAxMi4yOTAyNSwwLjE0MzUgMTcuODc2NzUsLTIuNTg1MyA1LjQwMDI1LC0yLjcyODYgOC41NjU5MywtNi4zMTg5IDkuNjgzMjQsLTEwLjkxNDcgOS44Njk0MywxLjI5MjUgMTkuOTI1MTEsMi40NDE0IDI5Ljk4MDc5LDMuNTkwNCAxMC4wNTU2NSwxLjAwNTQgMjAuMTExMzEsMi4wMTA2IDMwLjM1MzIxLDIuODcyMiAxMC4wNTU2OCwwLjcxODEgMjAuMTExMzQsMS4yOTI1IDMwLjE2NzAxLDEuODY3IDEwLjI0MTg5LDAuNDMwNyAyMC4yOTc1NiwwLjg2MTcgMzAuNTM5NDMsMS4wMDUyIDEwLjA1NTY4LDAuMTQzOCAyMC4yOTc1NiwwLjI4NzQgMzAuMzUzMjQsMC4yODc0IDEwLjI0MTg3LC0wLjE0MzYgMjAuMjk3NTQsLTAuNDMwOSAzMC41Mzk0NSwtMC43MTgxIDEwLjA1NTY0LC0wLjQzMDggMjAuMTExMzMsLTAuODYxNiAzMC4zNTMyMiwtMS40MzYxIDEwLjA1NTY3LC0wLjcxODMgMjAuMTExMzMsLTEuNTc5OSAzMC4zNTMyMSwtMi40NDE2IDEwLjA1NTY2LC0xLjAwNTIgMTkuOTI1MTQsLTIuMDEwNSAyOS45ODA4LC0zLjE1OTYgMTAuMDU1NjUsLTEuMjkyMyAyMC4xMTEzMywtMi43Mjg0IDMwLjE2NywtNC4xNjQ2IDIuNzkzMjUsLTAuNDMxIDMuNzI0MzEsLTIuNzI4OSAyLjYwNzA0LC02Ljg5MzYgbCAtOC4xOTM1MywtMzEuNTk1NCBjIC0xLjQ4OTcsMi44NzI0IC01LjU4NjQ5LDQuNzM5MyAtMTIuNjYyNjksNS43NDQ3IC0wLjkzMTA3LDAuMTQzNiAtMS44NjIxNywwLjI4NzMgLTIuNjA3MDEsMC40MzA5IC0xLjMwMzUyLDAuMTQzNiAtMi4wNDg0MSwwLjE0MzYgLTIuNjA3MDMsMC4yODcyIC00Ljg0MTYyLDAuNzE4MSAtOC4xOTM1MywxLjU3OTggLTEwLjA1NTY3LDIuNzI4OCAtMi43OTMyNSwxLjg2NjkgLTMuOTEwNTMsNC41OTU1IC0zLjE2NTY4LDguMzI5OCB6IG0gMTAuODAwNTQsLTEuNDM2MiBjIC0wLjE4NjI1LC0xLjQzNjQgMS4zMDM1LC0yLjg3MjQgMy4xNjU2OCwtMy4xNTk3IDIuMjM0NTgsLTAuMjg3MSA0LjQ2OTE3LC0wLjU3NDUgNi43MDM3NywtMC44NjE3IGwgMS4zMDM1Miw1LjAyNjUgLTcuMDc2MjIsMS4wMDUzIGMgLTIuMjM0NiwwLjE0MzYgLTMuNzI0MzEsLTAuNzE4IC00LjA5Njc1LC0yLjAxMDQgeiBtIC0xNDYuNTUyMDcsMjQuMTI3MyBjIC0xNi41NzMyNCwtMC4yODczIC0zMi45NjAyNCwtMC44NjE5IC00OS41MzM1LC0xLjcyMzUgbCAwLjc0NDg4LC03LjQ2OCBjIDE0LjMzODY0LDAuNzE4IDI4LjQ5MTA1LDEuMjkyNiA0Mi44Mjk2OCwxLjU3OTYgMy45MTA1NywwLjE0MzggNS45NTg5NCwxLjI5MjYgNS45NTg5NCwzLjMwMzMgeiBNIDMwOC4xNjE0NCwxMjAzLjE1MSBjIC0zLjkxMDUzLC0wLjQzMDggLTYuODg5OTgsMS4xNDg4IC03LjYzNDg1LDMuODc3OCAtMC43NDQ4OCwyLjg3MjQgMS42NzU5Niw1LjE2OTkgNS4wMjc4NSw1Ljc0NDYgMy45MTA1LDAuNTc0MyA2Ljg4OTk4LC0xLjE0OTIgNy42MzQ4NCwtMy43MzQgMC43NDQ4NywtMy4wMTU5IC0xLjY3NTk2LC01LjMxMzkgLTUuMDI3ODQsLTUuODg4NCB6IG0gNTkuNzc1MzksNDYuMjQ0IGMgLTQuMDk2NzcsLTAuMjg3MiAtNy4wNzYyMiwxLjU3OTcgLTcuNDQ4NjYsNC4zMDg2IC0wLjM3MjQyLDMuMDE1OSAyLjQyMDgxLDUuMDI2MyA1Ljk1ODkxLDUuNDU3MyA0LjA5Njc2LDAuMjg3MyA3LjI2MjQzLC0xLjU3OTcgNy42MzQ4NiwtNC4zMDg2IDAuMTg2MjUsLTIuODcyMiAtMi40MjA4MiwtNS4wMjY0IC02LjE0NTExLC01LjQ1NzMgeiBtIC0xOC40MzU0MSwtMS44NjY5IGMgLTMuOTEwNTQsLTAuMjg3MyAtNy4wNzYxOSwxLjI5MjYgLTcuNjM0ODYsNC4xNjQ5IC0wLjU1ODY2LDMuMDE1OSAyLjIzNDYsNS4xNyA1Ljk1ODkyLDUuNjAwOCAzLjkxMDU0LDAuMjg3NCA3LjA3NjIyLC0xLjQzNjIgNy42MzQ4NywtNC4xNjQ4IDAuMzcyNDMsLTIuODcyMyAtMi4yMzQ2MiwtNS4xNzAyIC01Ljk1ODkzLC01LjYwMDkgeiIvPjxwYXRoIHN0cm9rZS13aWR0aD0iNS40NDgiIGQ9Im0gNDc4LjgwNSwyNDYuNTIzIGMgLTIwLjkyMywtMy42OTUgLTMwLjc3LDIwLjI5OSAtMjMuOTkzLDMzLjgzNSAzLjA3MywtNi43NjggMTcuMjMsLTYuNzY4IDIwLjMxMiwtMTMuNTM2IDMuNjgxLC0xMC40NTUgLTMuMDgyLC0xMC40NTUgMy42ODEsLTIwLjMgeiBtIDgxLjg1Niw2Mi45MzYgYyAwLC0xMy41MjYgMTMuNTMzLC0xMS44NjMgMTMuNTMzLC0yNS40MDQgMCwtNi43NjYgLTMuNjg1LC0xNy4yMzQgLTEwLjQ1NCwtMTcuMjM0IC02Ljc3MiwwIC0xMy41NDYsNi43NjggLTEzLjU0NiwxMy41MzYgLTMuMDgsMTMuNTQ0IDEwLjQ2NywxNS41NzggMTAuNDY3LDI5LjEwMiB6IG0gOTcuNDI5LC0zOC45NTUgYyAyMC4yOTQsMCAxOC4yODMsMjcuMDg5IDguNDMyLDQwLjYyNyAwLC05Ljg0NiAtMTcuMjMsLTEzLjUzOCAtMTcuMjMsLTIwLjI5OSAwLC0xMC40NzYgMTUuNTU2LC0xMC40NzYgOC43OTgsLTIwLjMyOCB6IG0gMjIzLjIxNSwtMjMuOTgxIGMgMjAuOTI2LC0zLjY5NSAzMC43NzgsMjAuMjk5IDI0LjAwNCwzMy44MzUgLTMuMDgsLTYuNzY4IC0xNy4yMzMsLTYuNzY4IC0yMC4zMSwtMTMuNTM2IC0zLjY5NCwtMTAuNDU1IDMuMDgsLTEwLjQ1NSAtMy42OTQsLTIwLjMgeiBtIC04MS44NTUsNjIuOTM2IGMgMCwtMTMuNTI2IC0xMy41MjgsLTExLjg2MyAtMTMuNTI4LC0yNS40MDQgMCwtNi43NjYgMy42ODcsLTE3LjIzNCAxMC40NTksLTE3LjIzNCA2Ljc2NiwwIDEzLjU0LDYuNzY4IDEzLjU0LDEzLjUzNiAzLjA4LDEzLjU0NCAtMTAuNDcxLDE1LjU3OCAtMTAuNDcxLDI5LjEwMiB6IG0gLTk3LjQzLC0zOC45NTUgYyAtMjAuMzAyLDAgLTE4LjI4OCwyNy4wODkgLTguNDQsNDAuNjI3IDAsLTkuODQ2IDE3LjIyOCwtMTMuNTM4IDE3LjIyOCwtMjAuMjk5IDAuMDAzLC0xMC40NzYgLTE1LjU1NiwtMTAuNDc2IC04Ljc4NywtMjAuMzI4IHoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0yMjUuOTI3OTIsODgxLjYwNTk5KSIvPjwvZz48cGF0aCBzdHJva2Utd2lkdGg9IjEuMTUiIGQ9Im0gNDQ5Ljk4LDMyNy4yMyBjIDMyLjY0MiwtMjUuMTA2IDI5Ljg0MywtNjEuODgzIDI5Ljg0MywtNjEuODgzIC0wLjg2MTMsMC4xNzIyMyAtMS42Nzk1LDAuMjU4MzUgLTIuNTQwOCwwLjI1ODM1IC02Ljg0NzEsMCAtMjMuMTc4LC0zLjkxNzEgLTI2Ljk4OCwtOC44OTI2IC00LjA4MTIsNC41MDM0IC0yMC43Nyw4Ljg5MjYgLTI3LjU3NCw4Ljg5MjYgLTAuODYxMjksMCAtMS43MjI1LC0wLjA4NjEgLTIuNTQwNywtMC4yNTgzNSAwLDAgLTIuODQyMiwzNi43NzYgMjkuOCw2MS44ODMgeiIgdHJhbnNmb3JtPSJtYXRyaXgoNC4yOTAxNDE4LDAsMCw0LjI5MDE0MTgsLTE0NzYuNDM2MywtNDE3Ljk5NTM4KSIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iLjkxNiIgZD0ibSA0NzcuMjIsMjY4LjA0IGMgLTAuMjgwOTcsMC4wMTc2IC0wLjU2MzMsMC4wMjY0IC0wLjg0NzcsMC4wMjY0IC02LjIwNTUsMCAtMjAuNjE5LC0zLjE4MzggLTI2LjE3NSwtNy45NTcyIC01LjgxOTUsNC40MDk1IC0yMC40NzEsNy45NTcyIC0yNi41NzYsNy45NTcyIC0wLjI4NjM1LDAgLTAuNTY5MjUsLTAuMDM1IC0wLjg0OTY1LC0wLjA4NjUgLTAuMDE0MiwxLjM5MDggMC4wNTgxLDIuODMyNCAwLjE0NDQ4LDQuMTQzNiAwLjMyMyw0LjkwMDggMS4xODI2LDkuODE5IDIuNDg3NiwxNC41NTIgNC4xMDgxLDE0Ljg5NSAxMi41MTYsMjcuNTUzIDI0LjU3MiwzNy4xNTUgMTIuMDY2LC05LjYxIDIwLjQ4NCwtMjIuMjggMjQuNjAxLC0zNy4xODYgMS4zMDcxLC00LjczMTkgMi4xNjk0LC05LjY0OTcgMi40OTU1LC0xNC41NSAwLjA3NjMsLTEuMzcxOSAwLjE1MjY1LC0zLjA1MTg1IDAuMTQ3NzcsLTQuMDU0NSB6IiB0cmFuc2Zvcm09Im1hdHJpeCg0LjI5MDE0MTgsMCwwLDQuMjkwMTQxOCwtMTQ3Ni40MzYzLC00MTcuOTk1MzgpIi8+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9Im5vbmUiIGNsaXAtcGF0aD0idXJsKCNjKSIgdHJhbnNmb3JtPSJtYXRyaXgoMTYuMDQyMDY2LDAsMCwxNi4wNDIwNjYsMjMyNS40NjQ0LC0yMTc5LjI4NDgpIj48cGF0aCBmaWxsPSIjMDA5NjM5IiBkPSJtIC0xMjMuOTc2LDE3OS4yNiBoIDQuODgzIHYgMTcuMTk4IGggLTQuODgzIHoiLz48cGF0aCBkPSJtIC0xMTkuMDkzLDE3OS4yNiBoIDQuODgzIHYgMTcuMTk4IGggLTQuODgzIHoiLz48cGF0aCBmaWxsPSIjMDAwIiBkPSJtIC0xMTQuMjEsMTc5LjI2IGggNC44ODMgdiAxNy4xOTggaCAtNC44ODMgeiIvPjxwYXRoIGZpbGw9IiNlZDJlMzgiIGQ9Im0gLTEyNC40NDM1MiwxNzUuOTI3OTggdiA1LjIwODM1IGwgNy43OTIwMSw1LjAyNDAyIDcuNzkyMDIsLTUuMDI0MDIgdiAtNS4yMDgzNSB6Ii8+PC9nPjxnIHN0cm9rZS13aWR0aD0iMS4yNyIgdHJhbnNmb3JtPSJtYXRyaXgoNC4yOTAxMiwwLDAsNC4yOTAxMiwtMTQ3Ni40Mjc5LC00MTcuOTg4OTkpIj48cGF0aCBzdHJva2Utd2lkdGg9IjEuMjE4IiBkPSJtIDQ2Mi4zMSwyNTMuMDkgYyAwLjY2NywwLjA0IC0wLjkwMiwtMy41NjggLTAuOTAyLC0zLjU2OCAxLjc2NSwxLjgwNCA4LjQzLDIuMjM1IDguNDMsMi4yMzUgLTQsLTEuNzY2IC03Ljk5OCwtMTUuMDk2IC03LjUyOCwtMjUuNzIxIDAuNDMyLC0xMC42NjQgLTEuNTI4LC0xNC44NiAtMy4wOTcsLTE2LjQyOCAtMiwtMiAtOC40MywtMy43NjQgLTEyLjY2NCwtNCAtMi4zOTIsLTAuMTE3IC0yLDEuODA0IC0yLDEuODA0IC00LjQzLC0xLjEzNyAtOC44NiwtMS41NjggLTEwLjg2LC0wLjIzNSAtMS44ODMsMS4yNTUgLTIuMjc1LDcuNTI4IC0wLjkwMiw2LjQzIDMuMzMyLC0yLjY2NiA2LjIzNCwtMC4yMzUgOC4yMzMsMi42NjYgMS43NjQsMi41NDkgMS42NDcsOS43NjMgLTAuOTAyLDE4LjE5MiAtMi42NjYsOC44NjEgLTkuOTU5LDE3LjcyMiAtOS45NTksMTcuNzIyIDMuOTYsMCA5LjUyOCwtMy41MjggOS41MjgsLTMuNTI4IGwgLTEuMzMzLDUuNTI4IGMgNC4xOTUsLTIgNy41MjgsLTUuMDk3IDcuNTI4LC01LjA5NyBsIDMuOTk5LDQuMTk1IGMgMS4zMzMsLTEuNzY0IDQsLTQuMTk1IDQsLTQuMTk1IDAsMCAzLjMzMiwzLjUyOSA4LjQyOSw0IHoiLz48cGF0aCBmaWxsPSJub25lIiBkPSJtIDQ0Ni4xMiwyMjcuNTcgYyAwLDAgLTIuMjM1LDE2LjQyOCAtNi40MywyMS4wOTQgbSA5Ljk2LC0yMS41MjQgYyAwLDAgLTAuODYzLDE2LjYyMyAtMy43NjQsMjEuOTU2IG0gNi44OTQsLTIxLjI4NiBjIDAsMCAwLDE4LjE5MiAxLjA5OCwyMS4yODkgbSAyLjg2MiwtMjAuMzg5IGMgMCwwIDAuOTAyLDE1LjI5MSA0LjY2NiwyMC44MTkiLz48cGF0aCBmaWxsPSIjYzA5MzAwIiBzdHJva2Utd2lkdGg9Ii4zNTQiIGQ9Im0gNDQyLjA4LDIxOS42MSBjIC0wLjE5NiwtMS40NSAtMC41NDksLTIuNTg4IC0xLjA1OSwtMy4zMzMgLTIsLTIuOTAxIC00LjksLTUuMzMyIC04LjIzMywtMi42NjYgMCwwIDEuMTM3LC0zLjUyOSAzLjU2OCwtMy42NDYgMS44ODIsLTAuMTE4IDYuMTU1LDEuNDExIDkuOTIsNy44NDEgMCwwIC0yLjc4NCwtMC42MjcgLTMuNDUsLTAuMDM5IC0xLjI1NiwxLjA5OCAtMC43NDYsMS44NDMgLTAuNzQ2LDEuODQzIHoiLz48cGF0aCBmaWxsPSIjYzA5MzAwIiBzdHJva2Utd2lkdGg9Ii4zNTQiIGQ9Im0gNDMyLjQ0LDIwOS4yNiBjIDAuMjc0LC0wLjkwMiAwLjcwNiwtMS43MjUgMS4yNTUsLTIuMDc4IDIsLTEuMzMzIDYuNDMsLTAuOTAyIDEwLjg2LDAuMjM1IDAsMCAtMC4zOTIsLTEuOTIxIDIsLTEuODAzIDQuMjM0LDAuMjM1IDEwLjY2NCwyIDEyLjY2MywzLjk5OSAwLjQ3LDAuNTEgMS4wMiwxLjI1NSAxLjQ5LDIuMzkxIGggLTAuMDc4IGMgLTAuOTgsLTEuMzcyIC0zLjc2NCwtMS4yOTMgLTQuNDMxLC0xLjIxNSAtMS4wNTksMC4xMTggLTEuNzI1LDAuMDc4IC0zLjEzNywwLjQzMSAtMC42NjYsMC4xNTcgLTEuNjg2LDAuMzUzIC0yLjIzNSwwLjc4NCAtMC40MywwLjM1MyAtMC43ODQsMS42NDcgLTEuNDUsMS42NDcgLTEuMDU5LDAgLTAuOTgsLTAuMjc0IC0xLjI1NSwtMC41ODggLTAuMzUzLC0wLjQzMSAtMC41NDksLTEuMDU5IC0wLjkwMiwtMS4wMiAtMS4wOTcsMC4xOTcgLTIuODYyLC0wLjY2NiAtNS4wOTYsLTIuNDMgLTIuMjM1LC0xLjc2NSAtMy4wOTgsLTIuMTk2IC01Ljk5OSwtMiAtMi44NjIsMC4yMzUgLTMuNzY0LDEuODQzIC0zLjc2NCwxLjg0MyB6Ii8+PGNpcmNsZSBjeD0iNDQ4LjgyNCIgY3k9IjIxMC42NzIiIHI9IjEuMTc2IiBzdHJva2U9Im5vbmUiLz48L2c+PC9nPjwvc3ZnPg==" width="600" height="815" alt="Emblem of the State of Palestine">
+    <div class="org">
+      <p class="org-name">Ministry of Health</p>
+      <p class="org-dept">Developed by NCDs department</p>
+      <p class="org-basis">Based on IDF-DAR 2026 risk score elements</p>
+    </div>
+  </div>
+  <div class="titlebar">
+    <div class="titlebar-inner">
+      <h1>Ramadan DM Risk Calculator</h1>
+      <span class="edition">DAR Risk Assessment Tool (2026)</span>
+    </div>
+  </div>
+</header>
+
+<noscript><p>This calculator needs JavaScript. Please enable JavaScript in your browser and open the file again.</p></noscript>
+
+<main class="layout">
+
+  <form class="sheet" id="riskForm" autocomplete="off" novalidate onsubmit="return false;">
+    <div class="sheet-head">
+      <h2>Fasting risk elements</h2>
+      <span class="col-label">Risk score</span>
+    </div>
+    <p class="sheet-intro">Select one option for each of the 14 elements. If more than one option applies within an element, select the one with the higher score. In element 4, tick every treatment that is relevant.</p>
+    <div class="ref-row">
+      <label for="patientRef">Patient reference <span class="optional">(optional)</span></label>
+      <input type="text" id="patientRef" name="patientRef" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Name or file number">
+    </div>
+    <div id="elements"></div>
+    <div class="sheet-foot">
+      <span id="footProgress"></span>
+      <button type="button" class="btn btn-quiet" id="resetBottom">Reset</button>
+    </div>
+  </form>
+
+  <aside class="result" id="result" aria-labelledby="resultTitle">
+    <div class="result-card" id="resultCard">
+      <div class="result-head">
+        <h2 id="resultTitle">Result</h2>
+        <span class="result-date" id="resultDate"></span>
+      </div>
+      <p class="ref-echo" id="refEcho" hidden></p>
+
+      <div class="score-block">
+        <div class="score-label" id="scoreLabel">Running total</div>
+        <div class="score-value is-provisional" id="scoreValue">0</div>
+        <div class="progress-text" id="progressText"></div>
+        <div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div>
+      </div>
+
+      <div class="verdict" id="verdict" data-level="pending" role="status" aria-live="polite">
+        <div class="verdict-title" id="verdictTitle">Risk level pending</div>
+        <div class="verdict-sub" id="verdictSub">Answer all 14 elements to classify the risk.</div>
+      </div>
+
+      <ul class="tiers" id="tiers" aria-label="Risk levels by total score">
+        <li data-level="low"><b>Low risk</b>0 &ndash; 3</li>
+        <li data-level="moderate"><b>Moderate risk</b>3.5 &ndash; 6</li>
+        <li data-level="high"><b>High risk</b>&gt; 6</li>
+      </ul>
+      <p class="band-note" id="bandNote" hidden></p>
+
+      <div class="missing" id="missing" hidden>
+        <span class="missing-label">Still to answer</span>
+        <div class="missing-chips" id="missingChips"></div>
+      </div>
+
+      <div class="advice" id="advice" hidden>
+        <section>
+          <h3>Medical recommendations</h3>
+          <div id="adviceMedical"></div>
+        </section>
+        <section>
+          <h3>Religious guidance</h3>
+          <div id="adviceReligious"></div>
+        </section>
+      </div>
+
+      <div class="breakdown-wrap">
+        <h3>Score breakdown</h3>
+        <table class="breakdown">
+          <thead class="sr-only">
+            <tr><th scope="col">Element and selected option</th><th scope="col">Score</th></tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+          <tfoot>
+            <tr><th scope="row" id="totalLabel">Running total</th><td class="num" id="totalCell">0</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="card-foot">
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="printBtn" disabled>Print or save as PDF</button>
+          <button type="button" class="btn" id="copyBtn" disabled>Copy summary</button>
+          <button type="button" class="btn btn-quiet" id="resetBtn">Reset</button>
+        </div>
+        <p class="action-note" id="actionNote" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="colophon">
+  <div class="colophon-inner">
+    <p><strong>Source.</strong> Afandi B, et al. The 2026 Update of the IDF-DAR Risk Calculator for Fasting in People with Diabetes. <cite>Journal of Diabetes and Endocrine Practice</cite>. Published online 21 November 2025. doi:10.1055/s-0045-1813010. Open access, CC BY 4.0. Risk scores follow Fig. 1 (DAR Risk Assessment Tool 2026); risk levels and recommendations follow Figs. 2 and 3.</p>
+    <p class="screen-only"><strong>Scoring.</strong> The total risk score is the sum of the points of all elements, including every treatment ticked in element 4. A total of 3 or less is low risk, a total above 3 and up to 6 is moderate risk, and a total above 6 is high risk. No pregnancy scores 0.</p>
+    <p class="screen-only"><strong>Abbreviations.</strong> A1c, glycated hemoglobin; CGM, continuous glucose monitoring; DKA, diabetic ketoacidosis; eGFR, estimated glomerular filtration rate; HHS, hyperosmolar hyperglycemic state; LADA, latent autoimmune diabetes in adults; NPH, neutral protamine Hagedorn insulin.</p>
+    <p><strong>Clinical use.</strong> This calculator supports clinical judgment and does not replace it. The decision to fast is made by the patient together with the treating health care provider.</p>
+    <p class="screen-only" id="offlineNote" hidden><strong>Offline use.</strong> This calculator is now saved on this device and opens without an internet connection.</p>
+  </div>
+</footer>
+
+<div class="dock" id="dock" data-level="pending">
+  <span class="dock-score" id="dockScore">0</span>
+  <span class="dock-text"><b id="dockTitle">Running total</b><span id="dockSub"></span></span>
+  <button type="button" class="dock-btn" id="dockBtn">Next unanswered</button>
+</div>
+
+<script>
+/* === CORE START === */
+/* Scoring data and arithmetic. No DOM access in this block.
+   Scores are transcribed from Fig. 1 of the source (DAR Risk Assessment Tool 2026).
+   All arithmetic is done in whole hundredths of a point, so sums are exact. */
+var DAR = (function () {
+  'use strict';
+
+  var ELEMENT_DEFS = [
+    { num: '1', title: 'Pregnancy with any type of diabetes', groups: [
+      { key: 'pregnancy', options: [
+        { label: 'Yes', score: 6.5 },
+        { label: 'No', score: 0 }
+      ] }
+    ] },
+    { num: '2', title: 'Diabetes type', groups: [
+      { key: 'diabetesType', options: [
+        { label: 'Type 1 diabetes or LADA', score: 1 },
+        { label: 'Type 2 diabetes or any other type of diabetes', score: 0 }
+      ] }
+    ] },
+    { num: '3', title: 'Duration of diabetes (years)', groups: [
+      { key: 'duration', options: [
+        { label: '> 20 years', score: 1 },
+        { label: '10\u201320 years', score: 0.5 },
+        { label: '< 10 years', score: 0 }
+      ] }
+    ] },
+    { num: '4', title: 'Type of diabetes treatment', hint: '(select all that are relevant)',
+      note: 'The scores of all ticked treatments are added. \u201CNutrition modification only or monotherapy\u201D cannot be combined with another treatment.',
+      groups: [
+      { key: 'treatment', multi: true, options: [
+        { id: 'premixMulti', label: 'Multiple daily premixed insulin injections', score: 2 },
+        { id: 'premixOnce', label: 'Once daily premixed insulin', score: 1.5 },
+        { id: 'pumpOpen', label: 'Open loop insulin pump', score: 1.5 },
+        { id: 'pumpAid', label: 'Automated insulin delivery system', score: 1 },
+        { id: 'basalStandard', label: 'Standard basal insulin (NPH, Detemir or Glargine 100)', score: 1 },
+        { id: 'basalUltra', label: 'Ultra long-acting basal insulin (Glargine 300 or Degludec)', score: 0.75 },
+        { id: 'shortActing', label: 'Short acting insulin', score: 0.75 },
+        { id: 'olderSu', label: 'Glibenclamide or Glipizide', score: 0.75 },
+        { id: 'modernSu', label: 'Modern sulfonylurea (Gliclazide, Gliclazide MR, Glimepiride) or Repaglinide', score: 0.5 },
+        { id: 'multiOther', label: '\u22652 glucose-lowering medications excluding insulin or sulfonylurea', score: 0.25 },
+        { id: 'dietMono', label: 'Nutrition modification only or monotherapy (excluding insulin or sulfonylurea)', score: 0, exclusive: true }
+      ] }
+    ] },
+    { num: '5', title: 'Presence of hypoglycemia', groups: [
+      { key: 'hypoglycemia', options: [
+        { label: 'Impaired hypoglycemia awareness', score: 6.5 },
+        { label: 'Severe hypoglycemia during last 4 weeks', score: 5 },
+        { label: 'Hypoglycemia more than once daily', score: 4 },
+        { label: '6\u20137 episodes of hypoglycemia/week', score: 3 },
+        { label: '3\u20135 episodes of hypoglycemia/week', score: 2 },
+        { label: '1\u20132 episodes of hypoglycemia/week', score: 1 },
+        { label: 'Hypoglycemia <1 time per week', score: 0.5 },
+        { label: 'No hypoglycemia in last 4 weeks', score: 0 }
+      ] }
+    ] },
+    { num: '6', title: 'Level of A1c', groups: [
+      { key: 'a1c', options: [
+        { label: '> 9% (>75 mmol/mol)', score: 1 },
+        { label: '7.5\u20139% (58\u201375 mmol/mol)', score: 0.5 },
+        { label: '< 7.5% (<58 mmol/mol)', score: 0 }
+      ] }
+    ] },
+    { num: '7', title: 'Glucose monitoring', groups: [
+      { key: 'monitoring', options: [
+        { label: 'Not done', score: 2 },
+        { label: 'Suboptimally done', score: 1 },
+        { label: 'Done as indicated', score: 0 },
+        { label: 'Any type of CGM', score: -0.5 }
+      ] }
+    ] },
+    { num: '8', title: 'Hyperglycemic emergencies', groups: [
+      { key: 'emergencies', options: [
+        { label: 'DKA or HHS in the last month', score: 3.5 },
+        { label: 'DKA or HHS in last 2\u20133 months', score: 2 },
+        { label: 'DKA or HHS in last 4\u20136 months', score: 1 },
+        { label: 'No DKA or HHS in the last 6 months', score: 0 }
+      ] }
+    ] },
+    { num: '9', title: 'Macrovascular complications', groups: [
+      { key: 'macrovascular', options: [
+        { label: 'Unstable macrovascular disease', score: 6.5 },
+        { label: 'Stable macrovascular disease', score: 2 },
+        { label: 'No macrovascular disease', score: 0 }
+      ] }
+    ] },
+    { num: '10', title: 'Microvascular complications', hint: '(answer both a and b)', groups: [
+      { key: 'nephropathy', sub: 'a', title: 'Nephropathy', options: [
+        { label: 'eGFR < 30 mL/min', score: 6.5 },
+        { label: 'eGFR 30\u201345 mL/min', score: 4 },
+        { label: 'eGFR 45\u201360 mL/min', score: 2 },
+        { label: 'eGFR >60 mL/min', score: 0 }
+      ] },
+      { key: 'microCount', sub: 'b', title: 'Neuropathy, foot complications, or diabetic retinopathy',
+        note: 'Count how many of these three complications the patient has.',
+        options: [
+        { label: '3 microvascular complications', score: 3 },
+        { label: '2 microvascular complications', score: 2 },
+        { label: '1 microvascular complication', score: 1 },
+        { label: '0 microvascular complications', score: 0 }
+      ] }
+    ] },
+    { num: '11', title: 'Cognitive function, frailty, and age', groups: [
+      { key: 'frailty', options: [
+        { label: 'Impaired cognitive function', score: 6.5 },
+        { label: 'Advanced frailty', score: 6.5 },
+        { label: 'Mild to moderate frailty', score: 4 },
+        { label: 'Age > 70 years with no home support', score: 1 },
+        { label: 'Normal cognitive function and no frailty', score: 0 }
+      ] }
+    ] },
+    { num: '12', title: 'Physical labor', groups: [
+      { key: 'labor', options: [
+        { label: 'High intensity', score: 4 },
+        { label: 'Moderate intensity', score: 2 },
+        { label: 'Low intensity', score: 0 }
+      ] }
+    ] },
+    { num: '13', title: 'Fasting focused education',
+      note: 'Has the patient received fasting-focused education?',
+      groups: [
+      { key: 'education', options: [
+        { label: 'Yes', score: 0 },
+        { label: 'No', score: 1 }
+      ] }
+    ] },
+    { num: '14', title: 'Fasting hours', groups: [
+      { key: 'fastingHours', options: [
+        { label: '\u2265 16 hours', score: 1 },
+        { label: '< 16 hours', score: 0 }
+      ] }
+    ] }
+  ];
+
+  /* Treatments that are normally alternatives to each other. Ticking both is allowed
+     (both scores are added, as requested) but the form asks the user to check. */
+  var ALTERNATIVE_PAIRS = [
+    ['premixMulti', 'premixOnce'],
+    ['pumpOpen', 'pumpAid'],
+    ['basalStandard', 'basalUltra']
+  ];
+
+  /* Risk levels (Fig. 2) and recommendations (Fig. 3). */
+  var MAX_LOW = 300;       /* 3 points   */
+  var MAX_MODERATE = 600;  /* 6 points   */
+  var LEVELS = {
+    low: {
+      name: 'LOW RISK',
+      band: 'Score 0 \u2013 3 points',
+      medicalLead: 'Fasting is probably safe:',
+      medical: ['Medical evaluation', 'Possible medication adjustment', 'Close monitoring'],
+      religious: [
+        'Fasting is obligatory.',
+        'Advice not to fast is not permitted, unless the patient is unable to fast due to the physical burden of fasting or needing to take medications, food, or drink during the fasting hours.'
+      ]
+    },
+    moderate: {
+      name: 'MODERATE RISK',
+      band: 'Score 3.5 \u2013 6 points',
+      medicalLead: 'Fasting safety is uncertain:',
+      medical: ['Medical evaluation', 'Medication adjustment', 'Strict monitoring'],
+      religious: [
+        'Fasting is preferred but patients may choose not to fast if they are concerned about their health after consulting the doctor and considering the full medical circumstances and the patient\u2019s own previous experiences.',
+        'If the patient does fast, he/she must follow the medical recommendations, including regular blood glucose monitoring.'
+      ]
+    },
+    high: {
+      name: 'HIGH RISK',
+      band: 'Score > 6 points',
+      medicalLead: 'Fasting is unsafe.',
+      medical: [],
+      religious: ['Advise against fasting.']
+    }
+  };
+
+  function toUnits(score) { return Math.round(score * 100); }
+
+  var ELEMENTS = [];
+  var GROUPS = [];
+  var GROUP_BY_KEY = {};
+
+  ELEMENT_DEFS.forEach(function (def) {
+    var element = { num: def.num, title: def.title, hint: def.hint || '', note: def.note || '', groups: [] };
+    def.groups.forEach(function (gd) {
+      var group = {
+        key: gd.key,
+        multi: !!gd.multi,
+        sub: gd.sub || '',
+        num: def.num + (gd.sub || ''),
+        elementNum: def.num,
+        title: gd.title || def.title,
+        note: gd.note || '',
+        options: gd.options.map(function (o, i) {
+          return { index: i, id: o.id || String(i), label: o.label, score: o.score, units: toUnits(o.score), exclusive: !!o.exclusive };
+        })
+      };
+      element.groups.push(group);
+      GROUPS.push(group);
+      GROUP_BY_KEY[group.key] = group;
+    });
+    ELEMENTS.push(element);
+  });
+
+  function pushValid(group, list, value) {
+    if (value === null || value === undefined || value === '' || typeof value === 'boolean') { return; }
+    var ix = Number(value);
+    if (ix === Math.floor(ix) && ix >= 0 && ix < group.options.length && list.indexOf(ix) === -1) { list.push(ix); }
+  }
+
+  function level(units) {
+    if (units <= MAX_LOW) { return 'low'; }
+    if (units <= MAX_MODERATE) { return 'moderate'; }
+    return 'high';
+  }
+
+  /* selection: { groupKey: optionIndex } for single-choice groups,
+                { groupKey: [optionIndex, ...] } for the multi-choice group. */
+  function compute(selection) {
+    var units = 0, rows = [], missing = [], byKey = {};
+    GROUPS.forEach(function (group) {
+      var raw = selection ? selection[group.key] : undefined;
+      var indexes = [], i;
+      if (group.multi) {
+        if (raw && typeof raw.length === 'number' && typeof raw !== 'string') {
+          for (i = 0; i < raw.length; i++) { pushValid(group, indexes, raw[i]); }
+        }
+      } else {
+        pushValid(group, indexes, raw);
+      }
+      indexes.sort(function (a, b) { return a - b; });
+      var subtotal = 0, items = [];
+      indexes.forEach(function (ix) { subtotal += group.options[ix].units; items.push(group.options[ix]); });
+      var row = { group: group, answered: items.length > 0, items: items, units: subtotal };
+      if (row.answered) { units += subtotal; } else { missing.push(group); }
+      rows.push(row);
+      byKey[group.key] = row;
+    });
+    var complete = missing.length === 0;
+    return { units: units, complete: complete, level: complete ? level(units) : null, missing: missing, rows: rows, byKey: byKey };
+  }
+
+  /* Pairs of alternative treatments that are both selected. */
+  function alternativeConflicts(items) {
+    var ids = items.map(function (o) { return o.id; });
+    var found = [];
+    ALTERNATIVE_PAIRS.forEach(function (pair) {
+      var a = ids.indexOf(pair[0]), b = ids.indexOf(pair[1]);
+      if (a !== -1 && b !== -1) { found.push([items[a], items[b]]); }
+    });
+    return found;
+  }
+
+  /* 325 -> "3.25", 650 -> "6.5", 700 -> "7", -50 -> "\u22120.5" (or "-0.5" when ascii is true). */
+  function format(units, ascii) {
+    var negative = units < 0;
+    var abs = Math.abs(units);
+    var whole = Math.floor(abs / 100);
+    var frac = abs % 100;
+    var text = String(whole);
+    if (frac) { text += '.' + ((frac < 10 ? '0' : '') + frac).replace(/0+$/, ''); }
+    return (negative ? (ascii ? '-' : '\u2212') : '') + text;
+  }
+
+  return {
+    ELEMENTS: ELEMENTS,
+    GROUPS: GROUPS,
+    GROUP_BY_KEY: GROUP_BY_KEY,
+    LEVELS: LEVELS,
+    MAX_LOW: MAX_LOW,
+    MAX_MODERATE: MAX_MODERATE,
+    compute: compute,
+    level: level,
+    format: format,
+    alternativeConflicts: alternativeConflicts
+  };
+})();
+/* === CORE END === */
+
+/* ---------- Page behaviour ---------- */
+(function () {
+  'use strict';
+
+  var doc = document;
+  function $(id) { return doc.getElementById(id); }
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var TOTAL_ELEMENTS = DAR.ELEMENTS.length;
+
+  var form = $('riskForm');
+  var inputs = {};        /* group key -> array of its <input> elements */
+  var selection = {};
+  var lastResult = null;
+
+  /* Small DOM builder. Text always goes in as text nodes, never as HTML. */
+  function h(tag, props) {
+    var node = doc.createElement(tag), key, i, child;
+    if (props) {
+      for (key in props) {
+        if (Object.prototype.hasOwnProperty.call(props, key)) {
+          if (key === 'className') { node.className = props[key]; }
+          else if (key === 'htmlFor') { node.htmlFor = props[key]; }
+          else { node.setAttribute(key, props[key]); }
+        }
+      }
+    }
+    for (i = 2; i < arguments.length; i++) {
+      child = arguments[i];
+      if (child === null || child === undefined) { continue; }
+      node.appendChild(typeof child === 'string' ? doc.createTextNode(child) : child);
+    }
+    return node;
+  }
+  function clear(node) { while (node.firstChild) { node.removeChild(node.firstChild); } }
+  function setClass(node, name, on) {
+    if (on) { node.classList.add(name); } else { node.classList.remove(name); }
+  }
+  function formatDate(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
+  function patientRef() { return $('patientRef').value.replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function scrollToNode(node) {
+    try { node.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
+    catch (e) { node.scrollIntoView(true); }
+  }
+
+  /* ----- Build the form from the scoring data (single source of truth) ----- */
+  function buildForm() {
+    var host = $('elements');
+    DAR.ELEMENTS.forEach(function (element) {
+      var section = h('section', { className: 'element', id: 'el-' + element.num });
+      var title = h('h3', { className: 'el-title', id: 'title-' + element.num }, element.title);
+      if (element.hint) { title.appendChild(h('span', { className: 'el-hint' }, ' ' + element.hint)); }
+      section.appendChild(h('div', { className: 'el-head' },
+        h('span', { className: 'el-num', 'aria-hidden': 'true' }, element.num),
+        title,
+        h('span', { className: 'el-status' }, h('span', { className: 'sr-only', id: 'status-' + element.num }, 'Not answered'))
+      ));
+      if (element.note) { section.appendChild(h('p', { className: 'el-note' }, element.note)); }
+
+      element.groups.forEach(function (group) {
+        var labelledBy = 'title-' + element.num;
+        if (group.sub) {
+          labelledBy = 'sub-' + group.key;
+          section.appendChild(h('h4', { className: 'sub-title', id: labelledBy }, group.sub + '. ' + group.title));
+          if (group.note) { section.appendChild(h('p', { className: 'sub-note' }, group.note)); }
+        }
+        var box = h('div', { className: 'group', id: 'group-' + group.key, role: group.multi ? 'group' : 'radiogroup', 'aria-labelledby': labelledBy });
+        inputs[group.key] = [];
+        group.options.forEach(function (option) {
+          var id = group.key + '-' + option.index;
+          var input = h('input', { type: group.multi ? 'checkbox' : 'radio', name: group.key, id: id, value: String(option.index) });
+          inputs[group.key].push(input);
+          box.appendChild(h('label', { className: 'opt', htmlFor: id },
+            input,
+            h('span', { className: 'opt-label' }, option.label),
+            h('span', { className: 'opt-score' }, h('span', { className: 'sr-only' }, 'Risk score '), DAR.format(option.units))
+          ));
+        });
+        section.appendChild(box);
+        if (group.multi) {
+          section.appendChild(h('div', { className: 'subtotal', id: 'subtotal-' + group.key },
+            h('span', null, 'Treatment score (sum of ticked treatments)'),
+            h('span', { className: 'subtotal-value', id: 'subtotalValue-' + group.key }, '0')
+          ));
+          section.appendChild(h('div', { className: 'advisory', id: 'advisory-' + group.key, hidden: 'hidden', role: 'status' }));
+        }
+      });
+      host.appendChild(section);
+    });
+  }
+
+  /* ----- Read what is ticked on the page ----- */
+  function readSelection() {
+    selection = {};
+    DAR.GROUPS.forEach(function (group) {
+      var checked = [];
+      inputs[group.key].forEach(function (input) { if (input.checked) { checked.push(Number(input.value)); } });
+      if (group.multi) { selection[group.key] = checked; }
+      else if (checked.length) { selection[group.key] = checked[0]; }
+    });
+  }
+
+  /* "Nutrition modification only or monotherapy" excludes every other treatment, and vice versa. */
+  function enforceExclusive(group, changedIndex) {
+    var list = inputs[group.key];
+    if (!list[changedIndex] || !list[changedIndex].checked) { return; }
+    var changedIsExclusive = group.options[changedIndex].exclusive;
+    list.forEach(function (input, i) {
+      if (i === changedIndex) { return; }
+      if (changedIsExclusive || group.options[i].exclusive) { input.checked = false; }
+    });
+  }
+
+  function jumpTo(group) {
+    var target = group.sub ? $('sub-' + group.key) : $('el-' + group.elementNum);
+    var first = inputs[group.key][0];
+    scrollToNode(target);
+    if (first) {
+      try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); }
+    }
+  }
+
+  function numbered(list) {
+    if (list.length === 1) { return list[0]; }
+    return list.map(function (item, i) { return (i + 1) + '. ' + item; }).join(' ');
+  }
+
+  function fillAdvice(levelKey) {
+    var info = DAR.LEVELS[levelKey];
+    var medical = $('adviceMedical'), religious = $('adviceReligious');
+    clear(medical);
+    clear(religious);
+    medical.appendChild(h('p', { className: 'advice-lead' }, info.medicalLead));
+    if (info.medical.length) {
+      var ol = h('ol');
+      info.medical.forEach(function (item) { ol.appendChild(h('li', null, item)); });
+      medical.appendChild(ol);
+    }
+    if (info.religious.length > 1) {
+      var ol2 = h('ol');
+      info.religious.forEach(function (item) { ol2.appendChild(h('li', null, item)); });
+      religious.appendChild(ol2);
+    } else {
+      religious.appendChild(h('p', null, info.religious[0]));
+    }
+  }
+
+  function fillBreakdown(result) {
+    var body = $('breakdownBody');
+    clear(body);
+    result.rows.forEach(function (row) {
+      var group = row.group;
+      var cell = h('th', { scope: 'row' }, h('span', { className: 'bd-title' }, group.num + '. ' + group.title));
+      if (!row.answered) {
+        cell.appendChild(h('span', { className: 'bd-choice is-empty' }, 'Not answered'));
+      } else {
+        row.items.forEach(function (option) {
+          var text = option.label;
+          if (group.multi && row.items.length > 1) { text += ' (' + DAR.format(option.units) + ')'; }
+          cell.appendChild(h('span', { className: 'bd-choice' }, text));
+        });
+      }
+      body.appendChild(h('tr', null, cell, h('td', { className: 'num' }, row.answered ? DAR.format(row.units) : '\u2013')));
+    });
+  }
+
+  function summaryText(result) {
+    var info = DAR.LEVELS[result.level];
+    var lines = [];
+    var ref = patientRef();
+    lines.push('Ramadan DM Risk Calculator (IDF-DAR 2026)');
+    lines.push('Ministry of Health, NCDs department');
+    lines.push('Assessment date: ' + formatDate(new Date()));
+    if (ref) { lines.push('Patient reference: ' + ref); }
+    lines.push('');
+    lines.push('Total risk score: ' + DAR.format(result.units, true));
+    lines.push('Risk level: ' + info.name + ' (' + info.band + ')');
+    lines.push('');
+    lines.push('Medical recommendations: ' + info.medicalLead + (info.medical.length ? ' ' + numbered(info.medical) : ''));
+    lines.push('Religious guidance: ' + numbered(info.religious));
+    lines.push('');
+    lines.push('Score breakdown:');
+    result.rows.forEach(function (row) {
+      var group = row.group;
+      var choice = row.items.map(function (option) {
+        return (group.multi && row.items.length > 1) ? option.label + ' [' + DAR.format(option.units, true) + ']' : option.label;
+      }).join(' + ');
+      lines.push(group.num + '. ' + group.title + ': ' + choice + ' = ' + DAR.format(row.units, true));
+    });
+    return lines.join('\n');
+  }
+
+  /* ----- Paint the page from the current selection ----- */
+  function render() {
+    var result = DAR.compute(selection);
+    lastResult = result;
+    var totalText = DAR.format(result.units);
+    var answered = 0;
+
+    DAR.ELEMENTS.forEach(function (element) {
+      var done = element.groups.every(function (group) { return result.byKey[group.key].answered; });
+      if (done) { answered++; }
+      setClass($('el-' + element.num), 'is-done', done);
+      $('status-' + element.num).textContent = done ? 'Answered' : 'Not answered';
+    });
+    DAR.GROUPS.forEach(function (group) {
+      inputs[group.key].forEach(function (input) { setClass(input.parentNode, 'is-selected', input.checked); });
+      if (group.multi) {
+        var row = result.byKey[group.key];
+        $('subtotalValue-' + group.key).textContent = DAR.format(row.units);
+        var advisory = $('advisory-' + group.key);
+        var conflicts = DAR.alternativeConflicts(row.items);
+        clear(advisory);
+        conflicts.forEach(function (pair) {
+          advisory.appendChild(h('p', null, 'Please check: \u201C' + pair[0].label + '\u201D and \u201C' + pair[1].label + '\u201D are both ticked. They are usually alternatives, and both scores are being added.'));
+        });
+        advisory.hidden = conflicts.length === 0;
+      }
+    });
+
+    var progress = answered + ' of ' + TOTAL_ELEMENTS + ' elements answered';
+    $('scoreValue').textContent = totalText;
+    setClass($('scoreValue'), 'is-provisional', !result.complete);
+    $('scoreLabel').textContent = result.complete ? 'Total risk score' : 'Running total';
+    $('progressText').textContent = progress;
+    $('footProgress').textContent = progress;
+    $('progressFill').style.width = Math.round(answered / TOTAL_ELEMENTS * 100) + '%';
+    $('resultDate').textContent = formatDate(new Date());
+
+    var ref = patientRef();
+    $('refEcho').textContent = ref ? 'Patient reference: ' + ref : '';
+    $('refEcho').hidden = !ref;
+
+    var verdict = $('verdict');
+    var tiers = $('tiers').getElementsByTagName('li');
+    var i;
+    if (result.complete) {
+      var info = DAR.LEVELS[result.level];
+      verdict.setAttribute('data-level', result.level);
+      $('verdictTitle').textContent = info.name;
+      $('verdictSub').textContent = info.band;
+      fillAdvice(result.level);
+    } else {
+      verdict.setAttribute('data-level', 'pending');
+      $('verdictTitle').textContent = 'Risk level pending';
+      $('verdictSub').textContent = 'Answer all ' + TOTAL_ELEMENTS + ' elements to classify the risk.';
+    }
+    for (i = 0; i < tiers.length; i++) {
+      setClass(tiers[i], 'is-active', result.complete && tiers[i].getAttribute('data-level') === result.level);
+    }
+    $('advice').hidden = !result.complete;
+
+    var note = '';
+    if (result.complete && result.units > DAR.MAX_LOW && result.units < 350) {
+      note = 'A total of ' + totalText + ' lies between the published bands 0 \u2013 3 and 3.5 \u2013 6. It is shown as moderate risk because it is above 3.';
+    } else if (result.complete && result.units < 0) {
+      note = 'The total is below 0 because any type of CGM scores \u22120.5. It is shown as low risk.';
+    }
+    $('bandNote').textContent = note;
+    $('bandNote').hidden = !note;
+
+    var chips = $('missingChips');
+    clear(chips);
+    result.missing.forEach(function (group) {
+      var chip = h('button', { type: 'button', className: 'chip', 'aria-label': 'Go to element ' + group.num + ': ' + group.title, title: group.title }, group.num);
+      chip.addEventListener('click', function () { jumpTo(group); });
+      chips.appendChild(chip);
+    });
+    $('missing').hidden = result.complete;
+
+    fillBreakdown(result);
+    $('totalLabel').textContent = result.complete ? 'Total risk score' : 'Running total';
+    $('totalCell').textContent = totalText;
+
+    $('printBtn').disabled = !result.complete;
+    $('copyBtn').disabled = !result.complete;
+    $('actionNote').textContent = result.complete ? '' : 'Print and copy become available when all elements are answered.';
+
+    var dock = $('dock');
+    dock.setAttribute('data-level', result.complete ? result.level : 'pending');
+    $('dockScore').textContent = totalText;
+    $('dockTitle').textContent = result.complete ? DAR.LEVELS[result.level].name : 'Running total';
+    $('dockSub').textContent = result.complete ? DAR.LEVELS[result.level].band : answered + ' of ' + TOTAL_ELEMENTS + ' answered';
+    $('dockBtn').textContent = result.complete ? 'View result' : 'Next unanswered';
+  }
+
+  function update() { readSelection(); render(); }
+
+  function resetAll() {
+    form.reset();
+    update();
+    try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
+    catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function copyText(text, done) {
+    function fallback() {
+      var area = doc.createElement('textarea');
+      var ok = false;
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '-1000px';
+      area.style.left = '0';
+      doc.body.appendChild(area);
+      area.focus();
+      area.select();
+      try { area.setSelectionRange(0, text.length); } catch (e1) { /* not needed everywhere */ }
+      try { ok = doc.execCommand('copy'); } catch (e2) { ok = false; }
+      doc.body.removeChild(area);
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* On wide screens the result card stays in view while the form scrolls. Keep the whole card,
+     including its buttons, inside the window even before the page has been scrolled. */
+  var wideScreen = window.matchMedia ? window.matchMedia('(min-width:1000px)') : null;
+  var fitQueued = false;
+  function fitResultCard() {
+    fitQueued = false;
+    var card = $('resultCard');
+    if (!wideScreen || !wideScreen.matches) { card.style.maxHeight = ''; return; }
+    var top = Math.max($('result').getBoundingClientRect().top, 14);
+    card.style.maxHeight = Math.max(Math.floor(window.innerHeight - top - 14), 320) + 'px';
+  }
+  function queueFit() {
+    if (fitQueued) { return; }
+    fitQueued = true;
+    if (window.requestAnimationFrame) { window.requestAnimationFrame(fitResultCard); } else { window.setTimeout(fitResultCard, 16); }
+  }
+
+  /* ----- Wiring ----- */
+  buildForm();
+
+  form.addEventListener('submit', function (event) { event.preventDefault(); });
+  form.addEventListener('change', function (event) {
+    var target = event.target;
+    if (target && target.name && DAR.GROUP_BY_KEY[target.name]) {
+      var group = DAR.GROUP_BY_KEY[target.name];
+      if (group.multi && target.checked) { enforceExclusive(group, Number(target.value)); }
+    }
+    update();
+  });
+  $('patientRef').addEventListener('input', update);
+  $('resetBtn').addEventListener('click', resetAll);
+  $('resetBottom').addEventListener('click', resetAll);
+  $('printBtn').addEventListener('click', function () {
+    if (lastResult && lastResult.complete) { window.print(); }
+  });
+  $('copyBtn').addEventListener('click', function () {
+    if (!lastResult || !lastResult.complete) { return; }
+    copyText(summaryText(lastResult), function (ok) {
+      $('actionNote').textContent = ok ? 'Summary copied to the clipboard.' : 'Copying is not available in this browser. Use Print or save as PDF instead.';
+    });
+  });
+  $('dockBtn').addEventListener('click', function () {
+    if (lastResult && !lastResult.complete) { jumpTo(lastResult.missing[0]); }
+    else { scrollToNode($('result')); }
+  });
+  window.addEventListener('pageshow', update);
+  window.addEventListener('scroll', queueFit, { passive: true });
+  window.addEventListener('resize', queueFit);
+
+  update();
+  fitResultCard();
+})();
+</script>
+<script>
+/* Offline support for the hosted page: after the first visit the page opens without a connection. */
+(function () {
+  'use strict';
+  var host = location.hostname;
+  var allowed = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
+  if (!allowed || !('serviceWorker' in navigator)) { return; }
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('service-worker.js').then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function () {
+      var note = document.getElementById('offlineNote');
+      if (note) { note.hidden = false; }
+    }).catch(function () { /* the calculator works without offline support */ });
+  });
+})();
+</script>
+</body>
+</html>
