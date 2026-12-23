@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 :root{
-  /* Layout: white letterhead (emblem + ministry lines) over a navy title bar; below it the 14 risk
-     elements laid out like the source table on the left and a sticky result panel on the right.
-     On phones: one column, with a score dock fixed to the bottom edge. */
+  /* Layout: white letterhead (emblem + ministry lines) over a navy title bar; below it one centred
+     sheet: patient details first, then the 14 risk elements laid out like the source table, then
+     Submit. The result opens in a dialog in the middle of the screen. */
   --ink:#13233b;
   --navy:#14345c;
   --navy-deep:#0c2242;
@@ -42,46 +42,62 @@
 *{box-sizing:border-box}
 html{color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+body.modal-open{overflow:hidden}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4,p,dl,dd{margin:0}
 
 /* ---------- Masthead ---------- */
 .masthead{background:#fff}
-.letterhead{max-width:1180px;margin:0 auto;padding:16px 16px 14px;display:flex;align-items:center}
+.letterhead{max-width:900px;margin:0 auto;padding:16px 16px 14px;display:flex;align-items:center}
 .emblem{flex:none;display:block;height:98px;width:auto;margin-right:20px}
 .org-name{font:700 27px/1.15 var(--display);color:var(--navy-deep);letter-spacing:.01em}
 .org-dept{margin-top:7px;font-size:16px;font-weight:600;color:var(--ink)}
 .org-basis{margin-top:2px;font-size:14.5px;color:var(--muted)}
 .titlebar{background:var(--navy-deep);background-image:linear-gradient(90deg,#0c2242,#17406f);border-top:4px solid var(--gold);color:#fff}
-.titlebar-inner{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.titlebar-inner{max-width:900px;margin:0 auto;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
 .titlebar h1{font:700 25px/1.25 var(--display);letter-spacing:.01em;margin-right:20px}
 .edition{font-size:12.5px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#ecdca8}
 
-/* ---------- Page grid ---------- */
-.layout{max-width:1180px;margin:0 auto;padding:20px 16px 104px;display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-
-/* ---------- Elements sheet ---------- */
+/* ---------- Sheet ---------- */
+.layout{max-width:900px;margin:0 auto;padding:20px 16px 28px}
 .sheet{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:6px;box-shadow:0 6px 20px rgba(12,34,66,.06);min-width:0}
 .sheet-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 12px;border-bottom:2px solid var(--navy)}
+.sheet-head + .fields{border-top:0}
+.sheet-head-next{border-top:1px solid var(--line)}
 .sheet-head h2{font:700 21px/1.2 var(--display);color:var(--navy)}
 .col-label{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:12px;white-space:nowrap}
 .sheet-intro{padding:12px 18px;font-size:14.5px;color:var(--muted);border-bottom:1px solid var(--line)}
-.ref-row{display:flex;flex-wrap:wrap;align-items:center;padding:12px 18px;background:#f8fafc;border-bottom:1px solid var(--line)}
-.ref-row label{font-size:14.5px;font-weight:600;margin-right:12px;margin-bottom:4px}
-.optional{font-weight:400;color:var(--muted)}
-.ref-row input{flex:1 1 220px;min-width:0;max-width:420px;font:inherit;font-size:15px;color:var(--ink);padding:8px 10px;border:1px solid #b9c2d0;border-radius:4px;background:#fff}
-.ref-row input:focus{outline:2px solid var(--royal);outline-offset:1px;border-color:var(--royal)}
 
+/* ---------- Patient details ---------- */
+.fields{display:grid;grid-template-columns:minmax(0,1fr);gap:14px 18px;padding:16px 18px 18px;background:#f8fafc}
+.field{min-width:0;scroll-margin-top:12px}
+.field label,.field-label{display:block;font-size:14.5px;font-weight:600;margin-bottom:5px}
+.field input[type="text"],.field select{display:block;width:100%;min-height:42px;font:inherit;font-size:15.5px;color:var(--ink);padding:8px 10px;border:1px solid #aeb8c8;border-radius:4px;background:#fff}
+.field input[type="text"]:focus,.field select:focus{outline:2px solid var(--royal);outline-offset:1px;border-color:var(--royal)}
+.field .other-input{margin-top:8px}
+.field-hint{display:block;margin-top:5px;font-size:13.5px;color:var(--muted)}
+.field-error{margin-top:5px;font-size:13.5px;font-weight:600;color:var(--high)}
+.field.is-missing input[type="text"],.field.is-missing select,.field.is-missing .pill{border-color:var(--high);box-shadow:0 0 0 1px var(--high)}
+.pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pill{display:flex;align-items:center;min-height:42px;margin:0;padding:8px 12px;border:1px solid #aeb8c8;border-radius:4px;background:#fff;cursor:pointer;font-size:15.5px;font-weight:400}
+.field .pill{display:flex;align-items:center;margin-bottom:0;font-weight:400}
+.pill input{flex:none;width:18px;height:18px;margin:0 9px 0 0;accent-color:var(--navy)}
+.pill.is-selected{border-color:var(--navy);background:var(--tint);font-weight:600;box-shadow:inset 0 0 0 1px var(--navy)}
+.pill input:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+.dob-row{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr) minmax(0,1fr);gap:8px}
+
+/* ---------- Risk elements ---------- */
 .element{border-bottom:1px solid var(--line);scroll-margin-top:10px}
-.element:last-child{border-bottom:0}
 .el-head{display:flex;align-items:center;padding:14px 18px 11px}
 .el-num{flex:none;width:30px;height:30px;margin-right:12px;border-radius:4px;background:var(--navy);color:#fff;font:700 15px/30px var(--display);text-align:center;font-variant-numeric:lining-nums}
 .el-title{flex:1 1 auto;min-width:0;font:700 17.5px/1.3 var(--display);color:var(--royal)}
 .el-hint{font:400 14px/1.3 var(--body);color:var(--muted)}
+.el-flag{flex:none;margin-left:10px;padding:2px 8px;border-radius:4px;background:var(--high-tint);color:var(--high);font-size:12.5px;font-weight:700;white-space:nowrap}
 .el-status{flex:none;position:relative;width:22px;height:22px;margin-left:10px;border:1.5px solid #b4bdcb;border-radius:50%;background:#fff}
 .element.is-done .el-status{border-color:var(--low);background:var(--low)}
 .element.is-done .el-status::after{content:"";position:absolute;left:6.5px;top:2.5px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;-webkit-transform:rotate(45deg);transform:rotate(45deg)}
+.element.is-missing .el-head{box-shadow:inset 4px 0 0 var(--high)}
 .el-note{padding:0 18px 10px 60px;font-size:14px;color:var(--muted)}
 .sub-title{padding:9px 18px 8px 60px;font:700 15px/1.3 var(--display);color:var(--royal);background:#f6f8fb;border-top:1px solid var(--line-soft);scroll-margin-top:10px}
 .sub-note{padding:0 18px 9px 60px;font-size:14px;color:var(--muted);background:#f6f8fb}
@@ -95,36 +111,63 @@ h1,h2,h3,h4,p{margin:0}
 .opt.is-selected .opt-label{font-weight:600}
 .opt.is-selected .opt-score{background:var(--navy);border-color:var(--navy);color:#fff}
 .opt input:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+.opt.is-locked,.opt.is-locked input{cursor:default}
+.opt.is-locked:hover{background:transparent}
+.opt.is-locked.is-selected:hover{background:var(--tint)}
+.opt.is-locked:not(.is-selected) .opt-label{color:var(--muted)}
 
-.subtotal{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 10px 60px;border-top:1px solid var(--line);background:#f6f8fb;font-size:14.5px;font-weight:600;color:var(--navy)}
-.subtotal-value{min-width:50px;text-align:center;font-size:15.5px;font-variant-numeric:tabular-nums lining-nums}
 .advisory{padding:10px 18px 10px 60px;border-top:1px solid #efd7ae;background:var(--mod-tint);color:#6b3a05;font-size:14.5px}
 .advisory p + p{margin-top:4px}
-.sheet-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:14px 18px;border-top:1px solid var(--line);background:#f8fafc;border-radius:0 0 6px 6px}
-.sheet-foot span{font-size:14px;color:var(--muted);margin:4px 12px 4px 0}
 
-/* ---------- Result ---------- */
-.result{min-width:0;scroll-margin-top:10px}
-.result-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:6px;box-shadow:0 8px 26px rgba(12,34,66,.09);padding-bottom:16px}
+/* ---------- eGFR from creatinine ---------- */
+.egfr{padding:12px 18px 14px 60px;background:#f6f8fb;border-top:1px solid var(--line-soft)}
+.egfr label{display:block;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.egfr-row{display:flex;flex-wrap:wrap;align-items:center}
+.egfr-row input{flex:0 1 180px;min-width:0;min-height:42px;margin:0 10px 6px 0;font:inherit;font-size:15.5px;color:var(--ink);padding:8px 10px;border:1px solid #aeb8c8;border-radius:4px;background:#fff}
+.egfr-row input:focus{outline:2px solid var(--royal);outline-offset:1px;border-color:var(--royal)}
+.egfr-row .btn{margin:0 0 6px}
+.egfr-out{margin-top:4px;font-size:15.5px;font-weight:700;color:var(--navy)}
+.egfr-out.is-error{color:var(--high);font-weight:600}
+.egfr-out:empty{display:none}
+.egfr-note{margin-top:5px;font-size:13.5px;color:var(--muted)}
+
+/* ---------- Submit ---------- */
+.sheet-foot{padding:16px 18px 18px;background:#f8fafc;border-radius:0 0 6px 6px}
+.problems{margin-bottom:14px;padding:12px 14px;border:1px solid #e8b4af;border-left:4px solid var(--high);border-radius:4px;background:var(--high-tint);color:#6d1711}
+.problems-title{font-weight:700;font-size:15px}
+.problems-list{display:flex;flex-wrap:wrap;margin:8px -3px -3px}
+.chip{margin:3px;min-height:34px;padding:4px 10px;border:1px solid #cf8f89;border-radius:4px;background:#fff;color:#6d1711;font:600 14px var(--body);font-variant-numeric:tabular-nums lining-nums;cursor:pointer}
+.chip:hover{border-color:var(--high);background:#fff7f6}
+.btn{margin:3px;min-height:42px;padding:9px 14px;border:1px solid var(--navy);border-radius:4px;background:#fff;color:var(--navy);font:600 14.5px var(--body);cursor:pointer}
+.btn:hover{background:var(--tint)}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-deep)}
+.btn-quiet{border-color:#b4bdcb}
+.btn-submit{display:block;width:100%;max-width:340px;min-height:50px;margin:0 auto;font-size:17px;letter-spacing:.02em}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
+
+/* ---------- Result dialog ---------- */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(12,34,66,.58)}
+.modal-card{position:relative;width:100%;max-width:700px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border-top:4px solid var(--gold);border-radius:6px;box-shadow:0 24px 60px rgba(12,34,66,.38)}
+.modal-card:focus{outline:none}
 .result-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px 0}
 .result-head h2{font:700 21px/1.2 var(--display);color:var(--navy)}
 .result-date{font-size:13.5px;color:var(--muted);margin-left:12px;text-align:right}
-.ref-echo{padding:4px 18px 0;font-size:14px;color:var(--muted);overflow-wrap:break-word;word-wrap:break-word}
-.score-block{padding:12px 18px 14px}
+.patient-summary{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 18px;margin:10px 18px 0;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:#f8fafc;font-size:14.5px}
+.patient-summary div{min-width:0;overflow-wrap:break-word;word-wrap:break-word}
+.patient-summary dt{display:inline;font-weight:600;color:var(--muted)}
+.patient-summary dd{display:inline}
+.score-row{display:flex;flex-wrap:wrap;align-items:stretch;margin:12px 18px 0}
+.score-block{flex:0 0 auto;min-width:150px;padding:2px 18px 2px 0}
 .score-label{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-.score-value{font:700 62px/1.05 var(--display);color:var(--navy);font-variant-numeric:tabular-nums lining-nums}
-.score-value.is-provisional{color:#8792a6}
-.progress-text{margin-top:2px;font-size:14px;color:var(--muted)}
-.progress-bar{height:6px;margin-top:8px;border-radius:3px;background:var(--line-soft);overflow:hidden}
-.progress-bar span{display:block;height:100%;width:0;background:var(--navy)}
-
-.verdict{margin:0 18px;padding:14px 16px;border-radius:4px;background:#e8edf4;color:var(--navy)}
-.verdict-title{font:700 21px/1.2 var(--display);letter-spacing:.06em}
+.score-value{font:700 58px/1.05 var(--display);color:var(--navy);font-variant-numeric:tabular-nums lining-nums}
+.verdict{flex:1 1 240px;display:flex;flex-direction:column;justify-content:center;padding:14px 16px;border-radius:4px;background:#e8edf4;color:var(--navy)}
+.verdict-title{font:700 22px/1.2 var(--display);letter-spacing:.06em}
 .verdict-sub{margin-top:3px;font-size:14.5px}
 .verdict[data-level="low"]{background:var(--low);color:#fff}
 .verdict[data-level="moderate"]{background:var(--mod);color:#fff}
 .verdict[data-level="high"]{background:var(--high);color:#fff}
-
 .tiers{list-style:none;margin:12px 18px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .tiers li{padding:7px 4px 8px;border:1px solid var(--line);border-top:4px solid var(--line);border-radius:4px;background:#fff;text-align:center;font-size:13px;line-height:1.3;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
 .tiers b{display:block;font-size:13px;color:var(--ink)}
@@ -136,13 +179,6 @@ h1,h2,h3,h4,p{margin:0}
 .tiers li.is-active[data-level="moderate"]{background:var(--mod-tint);border-color:var(--mod)}
 .tiers li.is-active[data-level="high"]{background:var(--high-tint);border-color:var(--high)}
 .band-note{margin:10px 18px 0;padding:9px 12px;border-left:3px solid var(--gold);background:#faf6e8;font-size:14px;color:#4d3d05}
-
-.missing{margin:14px 18px 0}
-.missing-label{display:block;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.missing-chips{display:flex;flex-wrap:wrap;margin:-3px}
-.chip{margin:3px;min-width:40px;min-height:34px;padding:4px 10px;border:1px solid #b4bdcb;border-radius:4px;background:#fff;color:var(--navy);font:600 14.5px var(--body);font-variant-numeric:tabular-nums lining-nums;cursor:pointer}
-.chip:hover{background:var(--tint);border-color:var(--navy)}
-
 .advice{margin:16px 18px 0}
 .advice section + section{margin-top:12px}
 .advice h3,.breakdown-wrap h3{font:700 16px/1.3 var(--display);color:var(--navy);padding-bottom:5px;margin-bottom:7px;border-bottom:1px solid var(--line)}
@@ -150,7 +186,6 @@ h1,h2,h3,h4,p{margin:0}
 .advice ol{margin:4px 0 0;padding-left:22px}
 .advice li + li{margin-top:4px}
 .advice-lead{font-weight:600}
-
 .breakdown-wrap{margin:18px 18px 0}
 .breakdown{width:100%;border-collapse:collapse;font-size:14px}
 .breakdown th,.breakdown td{padding:7px 0;border-top:1px solid var(--line-soft);text-align:left;vertical-align:top;font-weight:400}
@@ -158,51 +193,35 @@ h1,h2,h3,h4,p{margin:0}
 .breakdown td.num{width:56px;padding-left:10px;text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
 .bd-title{display:block;font-weight:600;color:var(--ink)}
 .bd-choice{display:block;color:var(--muted)}
-.bd-choice.is-empty{font-style:italic}
 .breakdown tfoot th,.breakdown tfoot td{border-top:2px solid var(--navy);padding-top:9px;font-weight:700;color:var(--navy);font-size:15px}
-
-.card-foot{margin-top:16px}
+.card-foot{position:-webkit-sticky;position:sticky;bottom:0;margin-top:16px;padding:9px 0 11px;background:#fff;border-top:1px solid var(--line)}
 .actions{display:flex;flex-wrap:wrap;margin:0 15px}
-.btn{margin:3px;min-height:42px;padding:9px 14px;border:1px solid var(--navy);border-radius:4px;background:#fff;color:var(--navy);font:600 14.5px var(--body);cursor:pointer}
-.btn:hover{background:var(--tint)}
-.btn-primary{background:var(--navy);color:#fff}
-.btn-primary:hover{background:var(--navy-deep)}
-.btn-quiet{border-color:#b4bdcb}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:disabled:hover{background:#fff}
-.btn-primary:disabled:hover{background:var(--navy)}
-.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--royal);outline-offset:2px}
-.dock-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .action-note{margin:6px 18px 0;font-size:13.5px;color:var(--muted)}
+.action-note.is-error{color:var(--high);font-weight:600}
+.action-note.is-good{color:var(--low);font-weight:600}
 .action-note:empty{display:none}
+.code-row{display:flex;flex-wrap:wrap;align-items:center;margin:0 18px 8px}
+.code-row label{font-size:14.5px;font-weight:600;margin:0 10px 4px 0}
+.code-row input{flex:0 1 220px;min-width:0;min-height:42px;font:inherit;font-size:15.5px;color:var(--ink);padding:8px 10px;border:1px solid #aeb8c8;border-radius:4px;background:#fff}
+.code-row input:focus{outline:2px solid var(--royal);outline-offset:1px;border-color:var(--royal)}
+
+/* ---------- Records waiting to be sent ---------- */
+.pending{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:14px;padding:10px 14px;border:1px solid #e3cf9a;border-left:4px solid var(--gold);border-radius:4px;background:#faf6e8;color:#4d3d05;font-size:14.5px}
+.pending span{margin:3px 10px 3px 0}
+.pending .btn{margin:3px 0}
 
 /* ---------- Footer ---------- */
 .colophon{border-top:1px solid var(--line);background:#fff}
-.colophon-inner{max-width:1180px;margin:0 auto;padding:18px 16px 110px;font-size:13.5px;color:var(--muted)}
-.colophon p{max-width:95ch}
+.colophon-inner{max-width:900px;margin:0 auto;padding:18px 16px 24px;font-size:13.5px;color:var(--muted)}
 .colophon p + p{margin-top:8px}
 .colophon strong{color:var(--ink)}
 
-/* ---------- Phone dock ---------- */
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;padding:9px 14px;background:var(--navy-deep);border-top:3px solid var(--gold);color:#fff;box-shadow:0 -4px 16px rgba(12,34,66,.18)}
-.dock[data-level="low"]{background:var(--low)}
-.dock[data-level="moderate"]{background:var(--mod)}
-.dock[data-level="high"]{background:var(--high)}
-.dock-score{flex:none;min-width:54px;margin-right:12px;font:700 30px/1 var(--display);font-variant-numeric:tabular-nums lining-nums}
-.dock-text{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.3}
-.dock-text b{display:block;font-size:14.5px;letter-spacing:.03em}
-.dock-btn{flex:none;margin-left:10px;min-height:40px;padding:8px 12px;border:1px solid rgba(255,255,255,.85);border-radius:4px;background:transparent;color:#fff;font:600 14px var(--body);cursor:pointer}
+noscript p{max-width:900px;margin:16px auto;padding:12px 16px;background:var(--high-tint);color:var(--high);font-weight:600}
 
-noscript p{max-width:1180px;margin:16px auto;padding:12px 16px;background:var(--high-tint);color:var(--high);font-weight:600}
-
-/* ---------- Wide screens ---------- */
-@media (min-width:1000px){
-  .layout{grid-template-columns:minmax(0,1fr) 410px;align-items:start;padding-bottom:28px}
-  .result{position:-webkit-sticky;position:sticky;top:14px}
-  .result-card{max-height:calc(100vh - 28px);overflow:auto;padding-bottom:0}
-  .card-foot{position:-webkit-sticky;position:sticky;bottom:0;padding:9px 0 11px;background:#fff;border-top:1px solid var(--line)}
-  .dock{display:none}
-  .colophon-inner{padding-bottom:24px}
+@media (min-width:700px){
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-wide{grid-column:1 / -1}
+  .patient-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* ---------- Phones ---------- */
@@ -215,12 +234,15 @@ noscript p{max-width:1180px;margin:16px auto;padding:12px 16px;background:var(--
   .titlebar h1{font-size:20.5px}
   .edition{font-size:11.5px}
   .layout{padding-left:10px;padding-right:10px;padding-top:14px}
-  .sheet-head,.sheet-intro,.ref-row,.el-head,.sheet-foot{padding-left:14px;padding-right:14px}
-  .opt,.subtotal,.advisory{padding-left:14px;padding-right:14px}
+  .sheet-head,.sheet-intro,.fields,.el-head,.sheet-foot{padding-left:14px;padding-right:14px}
+  .opt,.advisory,.egfr{padding-left:14px;padding-right:14px}
   .el-note,.sub-title,.sub-note{padding-left:14px;padding-right:14px}
   .el-title{font-size:16.5px}
   .opt-label{font-size:15px}
-  .score-value{font-size:54px}
+  .modal{padding:8px}
+  .score-value{font-size:50px}
+  .score-block{min-width:0;flex:1 1 100%;padding-right:0}
+  .verdict{flex-basis:100%}
 }
 
 @media (prefers-reduced-motion:reduce){
@@ -232,56 +254,55 @@ noscript p{max-width:1180px;margin:16px auto;padding:12px 16px;background:var(--
   @page{margin:10mm 14mm}
   html,body{background:#fff}
   body{font-size:10pt;line-height:1.4}
-  .sheet,.dock,.card-foot,.missing,.screen-only,noscript{display:none!important}
-  .letterhead{padding:0 0 6px}
+  body.modal-open{overflow:visible}
+  .layout,.card-foot,.modal-backdrop,.screen-only,noscript{display:none!important}
+  .letterhead{max-width:none;padding:0 0 6px}
   .emblem{height:54px;margin-right:14px}
   .org-name{font-size:17pt}
   .org-dept{font-size:10.5pt;margin-top:3px}
   .org-basis{font-size:9.5pt;margin-top:1px}
   .titlebar{background:#fff!important;background-image:none!important;color:var(--navy-deep);border-top:2.5px solid var(--navy-deep);border-bottom:1px solid var(--navy-deep)}
-  .titlebar-inner{padding:4px 0}
+  .titlebar-inner{max-width:none;padding:4px 0}
   .titlebar h1{font-size:14pt}
   .edition{color:var(--muted);font-size:8pt}
-  .layout{display:block;max-width:none;padding:8px 0 0}
-  .result{position:static}
-  .result-card{max-height:none!important;overflow:visible!important;border:0;box-shadow:none;padding-bottom:0}
+  .modal{position:static;display:block;padding:8px 0 0}
+  .modal-card{max-width:none;max-height:none!important;overflow:visible!important;border:0;border-radius:0;box-shadow:none}
   .result-head{padding:0}
   .result-head h2{font-size:13pt}
-  .result-date,.ref-echo{font-size:9.5pt}
-  .ref-echo{padding:2px 0 0}
-  .score-block{float:left;width:38mm;padding:5px 0 6px}
+  .result-date{font-size:9.5pt}
+  .patient-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:4px 0 0;padding:4px 8px;font-size:9.5pt;background:#fff}
+  .score-row{margin:6px 0 0}
+  .score-block{min-width:36mm;padding-right:10px}
   .score-label{font-size:8pt}
-  .score-value{font-size:30pt}
-  .progress-bar,.progress-text{display:none}
-  .verdict,.tiers,.band-note,.advice,.breakdown-wrap{margin-left:0;margin-right:0}
-  .verdict{margin-top:8px;margin-left:40mm;padding:8px 12px;background:#fff!important;border:2px solid currentColor;color:var(--navy)}
+  .score-value{font-size:27pt}
+  .tiers,.band-note,.advice,.breakdown-wrap{margin-left:0;margin-right:0}
+  .verdict{padding:8px 12px;background:#fff!important;border:2px solid currentColor;color:var(--navy)}
   .verdict[data-level="low"]{color:var(--low)}
   .verdict[data-level="moderate"]{color:var(--mod)}
   .verdict[data-level="high"]{color:var(--high)}
   .verdict-title{font-size:14pt}
   .verdict-sub{font-size:10pt;margin-top:1px}
-  .tiers{clear:both;margin-top:0;padding-top:8px}
+  .tiers{margin-top:6px}
   .tiers li{padding:3px 4px 4px;font-size:8.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .tiers b{font-size:8.5pt}
   .band-note{font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .advice{margin-top:8px}
-  .advice section + section{margin-top:6px}
+  .advice{margin-top:6px}
+  .advice section + section{margin-top:5px}
   .advice h3,.breakdown-wrap h3{font-size:11pt;padding-bottom:2px;margin-bottom:4px}
   .advice p,.advice li{font-size:9.5pt}
   .advice ol{margin-top:2px}
   .advice li + li{margin-top:1px}
-  .breakdown-wrap{margin-top:8px}
+  .breakdown-wrap{margin-top:6px}
   .breakdown{font-size:9pt}
-  .breakdown th,.breakdown td{padding:2px 0}
+  .breakdown th,.breakdown td{padding:1.5px 0}
   .bd-title,.bd-choice{display:inline}
   .bd-title::after{content:": "}
   .bd-choice + .bd-choice::before{content:" + "}
   .breakdown tfoot{display:table-row-group}
   .breakdown tfoot th,.breakdown tfoot td{font-size:10pt;padding-top:5px}
   .breakdown tr,.advice section{page-break-inside:avoid;break-inside:avoid}
-  .colophon{border-top:1px solid #999;margin-top:8px;page-break-inside:avoid;break-inside:avoid}
-  .colophon-inner{padding:5px 0 0;font-size:7.5pt}
-  .colophon p{max-width:none}
+  .colophon{border-top:1px solid #999;margin-top:6px;page-break-inside:avoid;break-inside:avoid}
+  .colophon-inner{max-width:none;padding:5px 0 0;font-size:7.5pt}
   .colophon p + p{margin-top:3px}
 }
 </style>
@@ -305,111 +326,152 @@ noscript p{max-width:1180px;margin:16px auto;padding:12px 16px;background:var(--
   </div>
 </header>
 
-<noscript><p>This calculator needs JavaScript. Please enable JavaScript in your browser and open the file again.</p></noscript>
+<noscript><p>This calculator needs JavaScript. Please enable JavaScript in your browser and open the page again.</p></noscript>
 
 <main class="layout">
-
+  <div class="pending" id="pendingBar" role="status" hidden>
+    <span id="pendingText"></span>
+    <button type="button" class="btn" id="pendingBtn">Send now</button>
+  </div>
   <form class="sheet" id="riskForm" autocomplete="off" novalidate onsubmit="return false;">
+
     <div class="sheet-head">
+      <h2>Patient details</h2>
+      <span class="col-label">All fields required</span>
+    </div>
+    <div class="fields" id="patientFields">
+      <div class="field field-wide" id="field-center">
+        <label for="centerSelect" id="centerLabel">Health center</label>
+        <select id="centerSelect" name="centerSelect" hidden></select>
+        <input type="text" class="other-input" id="centerOther" name="centerOther" maxlength="80" autocomplete="off" dir="auto" aria-labelledby="centerLabel" placeholder="Type the health center name" hidden>
+        <p class="field-error" id="error-center" hidden></p>
+      </div>
+      <div class="field" id="field-name">
+        <label for="patientName">Patient name</label>
+        <input type="text" id="patientName" name="patientName" maxlength="80" autocomplete="off" spellcheck="false" dir="auto">
+        <p class="field-error" id="error-name" hidden></p>
+      </div>
+      <div class="field" id="field-id">
+        <label for="patientId">ID number</label>
+        <input type="text" id="patientId" name="patientId" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="9 digits">
+        <p class="field-error" id="error-id" hidden></p>
+      </div>
+      <div class="field" id="field-sex">
+        <span class="field-label" id="sexLabel">Sex</span>
+        <div class="pills" role="radiogroup" aria-labelledby="sexLabel">
+          <label class="pill" for="sex-male"><input type="radio" name="sex" id="sex-male" value="Male">Male</label>
+          <label class="pill" for="sex-female"><input type="radio" name="sex" id="sex-female" value="Female">Female</label>
+        </div>
+        <p class="field-error" id="error-sex" hidden></p>
+      </div>
+      <div class="field" id="field-dob">
+        <span class="field-label" id="dobLabel">Date of birth</span>
+        <div class="dob-row" role="group" aria-labelledby="dobLabel">
+          <select id="dobDay" name="dobDay" aria-label="Day of birth"></select>
+          <select id="dobMonth" name="dobMonth" aria-label="Month of birth"></select>
+          <select id="dobYear" name="dobYear" aria-label="Year of birth"></select>
+        </div>
+        <span class="field-hint" id="ageHint"></span>
+        <p class="field-error" id="error-dob" hidden></p>
+      </div>
+    </div>
+
+    <div class="sheet-head sheet-head-next">
       <h2>Fasting risk elements</h2>
       <span class="col-label">Risk score</span>
     </div>
-    <p class="sheet-intro">Select one option for each of the 14 elements. If more than one option applies within an element, select the one with the higher score. In element 4, tick every treatment that is relevant.</p>
-    <div class="ref-row">
-      <label for="patientRef">Patient reference <span class="optional">(optional)</span></label>
-      <input type="text" id="patientRef" name="patientRef" maxlength="80" autocomplete="off" spellcheck="false" placeholder="Name or file number">
-    </div>
+    <p class="sheet-intro">Select one option for each of the 14 elements. If more than one option applies within an element, select the one with the higher score. In element 4, tick every treatment that is relevant. Then press Submit to see the result.</p>
     <div id="elements"></div>
+
     <div class="sheet-foot">
-      <span id="footProgress"></span>
-      <button type="button" class="btn btn-quiet" id="resetBottom">Reset</button>
+      <div class="problems" id="problems" role="alert" hidden>
+        <p class="problems-title" id="problemsTitle"></p>
+        <div class="problems-list" id="problemsList"></div>
+      </div>
+      <button type="button" class="btn btn-primary btn-submit" id="submitBtn">Submit</button>
     </div>
   </form>
+</main>
 
-  <aside class="result" id="result" aria-labelledby="resultTitle">
-    <div class="result-card" id="resultCard">
-      <div class="result-head">
-        <h2 id="resultTitle">Result</h2>
-        <span class="result-date" id="resultDate"></span>
-      </div>
-      <p class="ref-echo" id="refEcho" hidden></p>
+<div class="modal" id="resultModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-card" id="resultCard" role="dialog" aria-modal="true" aria-labelledby="resultTitle" tabindex="-1">
+    <div class="result-head">
+      <h2 id="resultTitle">Result</h2>
+      <span class="result-date" id="resultDate"></span>
+    </div>
+    <dl class="patient-summary" id="patientSummary"></dl>
 
+    <div class="score-row">
       <div class="score-block">
-        <div class="score-label" id="scoreLabel">Running total</div>
-        <div class="score-value is-provisional" id="scoreValue">0</div>
-        <div class="progress-text" id="progressText"></div>
-        <div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div>
+        <div class="score-label">Total risk score</div>
+        <div class="score-value" id="scoreValue">0</div>
       </div>
-
-      <div class="verdict" id="verdict" data-level="pending" role="status" aria-live="polite">
-        <div class="verdict-title" id="verdictTitle">Risk level pending</div>
-        <div class="verdict-sub" id="verdictSub">Answer all 14 elements to classify the risk.</div>
-      </div>
-
-      <ul class="tiers" id="tiers" aria-label="Risk levels by total score">
-        <li data-level="low"><b>Low risk</b>0 &ndash; 3</li>
-        <li data-level="moderate"><b>Moderate risk</b>3.5 &ndash; 6</li>
-        <li data-level="high"><b>High risk</b>&gt; 6</li>
-      </ul>
-      <p class="band-note" id="bandNote" hidden></p>
-
-      <div class="missing" id="missing" hidden>
-        <span class="missing-label">Still to answer</span>
-        <div class="missing-chips" id="missingChips"></div>
-      </div>
-
-      <div class="advice" id="advice" hidden>
-        <section>
-          <h3>Medical recommendations</h3>
-          <div id="adviceMedical"></div>
-        </section>
-        <section>
-          <h3>Religious guidance</h3>
-          <div id="adviceReligious"></div>
-        </section>
-      </div>
-
-      <div class="breakdown-wrap">
-        <h3>Score breakdown</h3>
-        <table class="breakdown">
-          <thead class="sr-only">
-            <tr><th scope="col">Element and selected option</th><th scope="col">Score</th></tr>
-          </thead>
-          <tbody id="breakdownBody"></tbody>
-          <tfoot>
-            <tr><th scope="row" id="totalLabel">Running total</th><td class="num" id="totalCell">0</td></tr>
-          </tfoot>
-        </table>
-      </div>
-
-      <div class="card-foot">
-        <div class="actions">
-          <button type="button" class="btn btn-primary" id="printBtn" disabled>Print or save as PDF</button>
-          <button type="button" class="btn" id="copyBtn" disabled>Copy summary</button>
-          <button type="button" class="btn btn-quiet" id="resetBtn">Reset</button>
-        </div>
-        <p class="action-note" id="actionNote" role="status" aria-live="polite"></p>
+      <div class="verdict" id="verdict" data-level="low" role="status">
+        <div class="verdict-title" id="verdictTitle"></div>
+        <div class="verdict-sub" id="verdictSub"></div>
       </div>
     </div>
-  </aside>
 
-</main>
+    <ul class="tiers" id="tiers" aria-label="Risk levels by total score">
+      <li data-level="low"><b>Low risk</b>0 &ndash; 3</li>
+      <li data-level="moderate"><b>Moderate risk</b>3.5 &ndash; 6</li>
+      <li data-level="high"><b>High risk</b>&gt; 6</li>
+    </ul>
+    <p class="band-note" id="bandNote" hidden></p>
+
+    <div class="advice" id="advice">
+      <section>
+        <h3>Medical recommendations</h3>
+        <div id="adviceMedical"></div>
+      </section>
+      <section>
+        <h3>Religious guidance</h3>
+        <div id="adviceReligious"></div>
+      </section>
+    </div>
+
+    <div class="breakdown-wrap">
+      <h3>Score breakdown</h3>
+      <table class="breakdown">
+        <thead class="sr-only">
+          <tr><th scope="col">Element and selected option</th><th scope="col">Score</th></tr>
+        </thead>
+        <tbody id="breakdownBody"></tbody>
+        <tfoot>
+          <tr><th scope="row">Total risk score</th><td class="num" id="totalCell">0</td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="card-foot">
+      <div class="code-row" id="codeRow" hidden>
+        <label for="accessCode">Access code</label>
+        <input type="password" id="accessCode" maxlength="40" autocomplete="new-password">
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="sendBtn" hidden>Send data</button>
+        <button type="button" class="btn btn-primary" id="printBtn">Print or save as PDF</button>
+        <button type="button" class="btn" id="copyBtn">Copy summary</button>
+        <button type="button" class="btn" id="editBtn">Edit answers</button>
+        <button type="button" class="btn btn-quiet" id="resetBtn">Reset</button>
+      </div>
+      <p class="action-note" id="actionNote" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
 
 <footer class="colophon">
   <div class="colophon-inner">
     <p><strong>Source.</strong> Afandi B, et al. The 2026 Update of the IDF-DAR Risk Calculator for Fasting in People with Diabetes. <cite>Journal of Diabetes and Endocrine Practice</cite>. Published online 21 November 2025. doi:10.1055/s-0045-1813010. Open access, CC BY 4.0. Risk scores follow Fig. 1 (DAR Risk Assessment Tool 2026); risk levels and recommendations follow Figs. 2 and 3.</p>
     <p class="screen-only"><strong>Scoring.</strong> The total risk score is the sum of the points of all elements, including every treatment ticked in element 4. A total of 3 or less is low risk, a total above 3 and up to 6 is moderate risk, and a total above 6 is high risk. No pregnancy scores 0.</p>
+    <p class="screen-only"><strong>eGFR.</strong> Calculated from serum creatinine (mg/dL), sex and age in completed years with the CKD-EPI 2021 creatinine equation, rounded to one decimal. An eGFR below 30 scores 6.5, 30 to 45 scores 4, above 45 up to 60 scores 2, and above 60 scores 0.</p>
     <p class="screen-only"><strong>Abbreviations.</strong> A1c, glycated hemoglobin; CGM, continuous glucose monitoring; DKA, diabetic ketoacidosis; eGFR, estimated glomerular filtration rate; HHS, hyperosmolar hyperglycemic state; LADA, latent autoimmune diabetes in adults; NPH, neutral protamine Hagedorn insulin.</p>
     <p><strong>Clinical use.</strong> This calculator supports clinical judgment and does not replace it. The decision to fast is made by the patient together with the treating health care provider.</p>
     <p class="screen-only" id="offlineNote" hidden><strong>Offline use.</strong> This calculator is now saved on this device and opens without an internet connection.</p>
+    <p class="screen-only" id="dataNote" hidden><strong>Data.</strong> Nothing leaves this device until &ldquo;Send data&rdquo; is pressed. The assessment is then sent to the register of the NCDs department. Without a connection it is kept on this device and sent when the internet is available.</p>
   </div>
 </footer>
-
-<div class="dock" id="dock" data-level="pending">
-  <span class="dock-score" id="dockScore">0</span>
-  <span class="dock-text"><b id="dockTitle">Running total</b><span id="dockSub"></span></span>
-  <button type="button" class="dock-btn" id="dockBtn">Next unanswered</button>
-</div>
 
 <script>
 /* === CORE START === */
@@ -675,6 +737,45 @@ var DAR = (function () {
     return (negative ? (ascii ? '-' : '\u2212') : '') + text;
   }
 
+  /* ----- eGFR: CKD-EPI 2021 creatinine equation, as specified by the NCDs department -----
+     Female: 142 x (Scr/0.7)^-0.241 (Scr <= 0.7) or ^-1.2 (Scr > 0.7) x 0.9938^age x 1.012
+     Male:   142 x (Scr/0.9)^-0.302 (Scr <= 0.9) or ^-1.2 (Scr > 0.9) x 0.9938^age
+     Scr is serum creatinine in mg/dL; age is in completed years. */
+  function egfr(sex, age, scr) {
+    if (sex === 'Female') {
+      return 142 * Math.pow(scr / 0.7, scr <= 0.7 ? -0.241 : -1.2) * Math.pow(0.9938, age) * 1.012;
+    }
+    return 142 * Math.pow(scr / 0.9, scr <= 0.9 ? -0.302 : -1.2) * Math.pow(0.9938, age);
+  }
+
+  /* eGFR in whole tenths (573 means 57.3), rounded half up. */
+  function egfrTenths(sex, age, scr) { return Math.round(egfr(sex, age, scr) * 10 + 1e-9); }
+
+  /* Option of element 10a for an eGFR in tenths. Boundary values go to the higher-risk option:
+     below 30 -> 6.5; 30 to 45 -> 4; above 45 up to 60 -> 2; above 60 -> 0. */
+  function egfrOptionIndex(tenths) {
+    if (tenths < 300) { return 0; }
+    if (tenths <= 450) { return 1; }
+    if (tenths <= 600) { return 2; }
+    return 3;
+  }
+
+  function formatTenths(tenths) { return Math.floor(tenths / 10) + '.' + (tenths % 10); }
+
+  function isRealDate(y, m, d) {
+    if (!(y >= 1 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) { return false; }
+    var t = new Date(2000, 0, 1);
+    t.setFullYear(y, m - 1, d);
+    return t.getFullYear() === y && t.getMonth() === m - 1 && t.getDate() === d;
+  }
+
+  /* Age in completed years on the day "today"; both are { y, m, d }. */
+  function ageOn(birth, today) {
+    var age = today.y - birth.y;
+    if (today.m < birth.m || (today.m === birth.m && today.d < birth.d)) { age--; }
+    return age;
+  }
+
   return {
     ELEMENTS: ELEMENTS,
     GROUPS: GROUPS,
@@ -685,7 +786,13 @@ var DAR = (function () {
     compute: compute,
     level: level,
     format: format,
-    alternativeConflicts: alternativeConflicts
+    alternativeConflicts: alternativeConflicts,
+    egfr: egfr,
+    egfrTenths: egfrTenths,
+    egfrOptionIndex: egfrOptionIndex,
+    formatTenths: formatTenths,
+    isRealDate: isRealDate,
+    ageOn: ageOn
   };
 })();
 /* === CORE END === */
@@ -697,13 +804,45 @@ var DAR = (function () {
   var doc = document;
   function $(id) { return doc.getElementById(id); }
 
+  /* Health centers offered in the list, by governorate: [{ g: governorate, c: [center names] }].
+     When the list is empty, the name is typed freely. */
+  var CENTER_GROUPS = [{"g": "\u0627\u0644\u0634\u0645\u0627\u0644", "c": ["\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0634\u0647\u062f\u0627\u0621 \u062c\u0628\u0627\u0644\u064a\u0627", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0637\u064a\u0628", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u062d\u062c\u0627\u0632\u064a"]}, {"g": "\u063a\u0632\u0629", "c": ["\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0634\u0647\u062f\u0627\u0621 \u0627\u0644\u062f\u0631\u062c", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0645\u0633\u0642\u0637 \u0627\u0644\u0635\u0628\u0631\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0634\u064a\u062e \u0631\u0636\u0648\u0627\u0646", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0633\u0644\u0627\u0645", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0628\u0646\u0643 \u0627\u0644\u062f\u0645", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0634\u0647\u062f\u0627\u0621 \u0627\u0644\u0634\u0627\u0637\u0626", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0641\u0644\u0627\u062d", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u062c\u0632\u0627\u0626\u0631\u064a", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u062d\u0631\u064a\u0629"]}, {"g": "\u0627\u0644\u0648\u0633\u0637\u0649", "c": ["\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u062f\u064a\u0631 \u0627\u0644\u0628\u0644\u062d", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0632\u0648\u0627\u064a\u062f\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0634\u0647\u062f\u0627\u0621 \u0627\u0644\u0646\u0635\u064a\u0631\u0627\u062a", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0628\u0631\u064a\u062c \u0627\u0644\u062c\u062f\u064a\u062f\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0645\u063a\u0627\u0632\u064a", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u062d\u0643\u0631 \u0627\u0644\u062c\u0627\u0645\u0639 \u0627\u0644\u062c\u062f\u064a\u062f\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0646\u0635\u064a\u0631\u0627\u062a \u0644\u0644\u0631\u0639\u0627\u064a\u0629 \u0627\u0644\u0639\u0627\u062c\u0644\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0645\u0635\u062f\u0631"]}, {"g": "\u062e\u0627\u0646\u064a\u0648\u0646\u0633", "c": ["\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0645\u0631\u0643\u0632 \u062c\u0648\u0631\u062a \u0627\u0644\u0644\u0648\u062a (\u0623\u0635\u062f\u0627\u0621)", "\u0646\u0642\u0637\u0629 \u0627\u0644\u0645\u062c\u0627\u064a\u062f\u0629 \u0627\u0644\u0637\u0628\u064a\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0642\u0631\u0627\u0631\u0629", "\u0646\u0642\u0637\u0629 \u0634\u0641\u0627\u0621 \u0641\u0644\u0633\u0637\u064a\u0646 \u0627\u0644\u0637\u0628\u064a\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0634\u0647\u062f\u0627\u0621 \u062e\u0627\u0646\u064a\u0648\u0646\u0633 (\u0627\u0644\u0628\u0646\u062f\u0631)"]}, {"g": "\u0631\u0641\u062d", "c": ["\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0645\u064a\u0631\u0633\u064a \u0623\u0646\u062f\u0648\u0646\u064a\u0633\u064a\u0627", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0631\u0641\u062d \u0627\u0644\u0637\u0627\u0631\u0626\u0629", "\u0645\u0631\u0643\u0632 \u0635\u062d\u064a \u0627\u0644\u0625\u0642\u0644\u064a\u0645\u064a"]}];
+  var CENTERS = [];
+  CENTER_GROUPS.forEach(function (group) { group.c.forEach(function (name) { CENTERS.push(name); }); });
+  function governorateOf(center) {
+    var found = '';
+    CENTER_GROUPS.forEach(function (group) { if (group.c.indexOf(center) !== -1) { found = group.g; } });
+    return found;
+  }
+  var OTHER = '__other__';
+  var EGFR_GROUP = 'nephropathy';   /* element 10a is filled in by the eGFR calculation only */
+  var ID_DIGITS = 9;
+  var MIN_CREATININE = 0.1, MAX_CREATININE = 25;
+  var CENTER_STORE = 'dar2026.center';
+
+  /* Central register of the NCDs department (a private Google Sheet). Empty = sending is switched off.
+     The access code is never written in this page: staff type it and the register checks it. */
+  var SEND_URL = 'https://script.google.com/macros/s/AKfycbyZBrZiW8LQdA0_fOL9RKY-60JfH69vD8uPgqPA2E2rH5m2E4kJTLwCMcP-RpKMh7yb-A/exec';
+  var CODE_STORE = 'dar2026.code';
+  var QUEUE_STORE = 'dar2026.queue';
+  var APP_VERSION = '2026-2';
+  var SEND_TIMEOUT = 25000;
+  var assessmentId = '';    /* one id per assessment, kept until Reset: a corrected result replaces its own row */
+  var lastRecord = null;
+  var sendState = 'idle';   /* idle | sending | sent | queued */
+  var sentSignature = '';
+  var resetArmed = false;
+  var flushing = false;
+
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  var TOTAL_ELEMENTS = DAR.ELEMENTS.length;
 
   var form = $('riskForm');
-  var inputs = {};        /* group key -> array of its <input> elements */
+  var inputs = {};          /* group key -> array of its <input> elements */
   var selection = {};
-  var lastResult = null;
+  var egfrState = null;     /* { scr, text, tenths, sex, age } once calculated */
+  var pregnancyAuto = false;
+  var triedSubmit = false;  /* after a refused Submit the list of problems follows every change */
+  var lastResult = null, lastPatient = null;
 
   /* Small DOM builder. Text always goes in as text nodes, never as HTML. */
   function h(tag, props) {
@@ -728,8 +867,20 @@ var DAR = (function () {
   function setClass(node, name, on) {
     if (on) { node.classList.add(name); } else { node.classList.remove(name); }
   }
-  function formatDate(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
-  function patientRef() { return $('patientRef').value.replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function tidy(text) { return String(text).replace(/\s+/g, ' ').replace(/^ | $/g, ''); }
+  function today() { var d = new Date(); return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() }; }
+  function formatDate(date) { return date.d + ' ' + MONTHS[date.m - 1] + ' ' + date.y; }
+  /* Arabic-Indic and Persian digits typed on a phone are read as ordinary digits. */
+  function latinDigits(text) {
+    return String(text)
+      .replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); });
+  }
+  function parseDecimal(text) {
+    var t = latinDigits(text).replace(/[\u066B,]/g, '.').replace(/\s+/g, '');
+    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(t)) { return NaN; }
+    return Number(t);
+  }
   function prefersReducedMotion() {
     return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
@@ -737,8 +888,88 @@ var DAR = (function () {
     try { node.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }); }
     catch (e) { node.scrollIntoView(true); }
   }
+  function focusQuietly(node) {
+    if (!node) { return; }
+    try { node.focus({ preventScroll: true }); } catch (e) { node.focus(); }
+  }
 
-  /* ----- Build the form from the scoring data (single source of truth) ----- */
+  /* ----- Patient details ----- */
+  function buildPatientFields() {
+    var select = $('centerSelect'), other = $('centerOther');
+    if (CENTERS.length) {
+      select.appendChild(h('option', { value: '' }, 'Select the health center'));
+      CENTER_GROUPS.forEach(function (group) {
+        var box = h('optgroup', { label: group.g });
+        group.c.forEach(function (name) { box.appendChild(h('option', { value: name }, name)); });
+        select.appendChild(box);
+      });
+      select.appendChild(h('option', { value: OTHER }, 'Other (type the name)'));
+      select.hidden = false;
+    } else {
+      $('centerLabel').htmlFor = 'centerOther';
+      other.className = '';
+      other.hidden = false;
+    }
+    var day = $('dobDay'), month = $('dobMonth'), year = $('dobYear'), i, now = today();
+    day.appendChild(h('option', { value: '' }, 'Day'));
+    for (i = 1; i <= 31; i++) { day.appendChild(h('option', { value: String(i) }, String(i))); }
+    month.appendChild(h('option', { value: '' }, 'Month'));
+    for (i = 1; i <= 12; i++) { month.appendChild(h('option', { value: String(i) }, MONTHS[i - 1])); }
+    year.appendChild(h('option', { value: '' }, 'Year'));
+    for (i = now.y; i >= now.y - 120; i--) { year.appendChild(h('option', { value: String(i) }, String(i))); }
+  }
+
+  function showCenterOther() {
+    if (!CENTERS.length) { return; }
+    $('centerOther').hidden = $('centerSelect').value !== OTHER;
+  }
+
+  function saveCenter() {
+    try {
+      window.localStorage.setItem(CENTER_STORE, JSON.stringify({ select: $('centerSelect').value, other: $('centerOther').value }));
+    } catch (e) { /* remembering the center is optional */ }
+  }
+  function restoreCenter() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(CENTER_STORE) || 'null');
+      if (!saved) { return; }
+      if (CENTERS.length) {
+        if (saved.select === OTHER || CENTERS.indexOf(saved.select) !== -1) { $('centerSelect').value = saved.select; }
+        if (saved.select === OTHER && typeof saved.other === 'string') { $('centerOther').value = saved.other; }
+      } else if (typeof saved.other === 'string') {
+        $('centerOther').value = saved.other;
+      }
+    } catch (e) { /* remembering the center is optional */ }
+    showCenterOther();
+  }
+
+  /* Reads and checks the patient details. errors: field key -> message. */
+  function readPatient() {
+    var p = { center: '', governorate: '', name: '', id: '', sex: '', dob: null, age: null, errors: {} };
+    var select = $('centerSelect').value, other = tidy($('centerOther').value);
+    if (CENTERS.length) {
+      if (!select) { p.errors.center = 'Select the health center.'; }
+      else if (select === OTHER) { p.center = other; if (!other) { p.errors.center = 'Type the health center name.'; } }
+      else { p.center = select; p.governorate = governorateOf(select); }
+    } else {
+      p.center = other;
+      if (!other) { p.errors.center = 'Enter the health center name.'; }
+    }
+    p.name = tidy($('patientName').value);
+    if (p.name.length < 2) { p.errors.name = 'Enter the patient name.'; }
+    p.id = latinDigits($('patientId').value).replace(/\s+/g, '');
+    if (!new RegExp('^\\d{' + ID_DIGITS + '}$').test(p.id)) { p.errors.id = 'Enter the ID number: ' + ID_DIGITS + ' digits.'; }
+    p.sex = $('sex-male').checked ? 'Male' : ($('sex-female').checked ? 'Female' : '');
+    if (!p.sex) { p.errors.sex = 'Select the sex.'; }
+    var d = Number($('dobDay').value), m = Number($('dobMonth').value), y = Number($('dobYear').value), now = today();
+    if (!d || !m || !y) { p.errors.dob = 'Select the day, month and year of birth.'; }
+    else if (!DAR.isRealDate(y, m, d)) { p.errors.dob = 'This date does not exist. Check the day and month.'; }
+    else if (y > now.y || (y === now.y && (m > now.m || (m === now.m && d > now.d)))) { p.errors.dob = 'The date of birth cannot be in the future.'; }
+    else { p.dob = { y: y, m: m, d: d }; p.age = DAR.ageOn(p.dob, now); }
+    return p;
+  }
+
+  /* ----- Build the risk elements from the scoring data (single source of truth) ----- */
   function buildForm() {
     var host = $('elements');
     DAR.ELEMENTS.forEach(function (element) {
@@ -748,24 +979,41 @@ var DAR = (function () {
       section.appendChild(h('div', { className: 'el-head' },
         h('span', { className: 'el-num', 'aria-hidden': 'true' }, element.num),
         title,
+        h('span', { className: 'el-flag', id: 'flag-' + element.num, hidden: 'hidden' }, 'Answer required'),
         h('span', { className: 'el-status' }, h('span', { className: 'sr-only', id: 'status-' + element.num }, 'Not answered'))
       ));
       if (element.note) { section.appendChild(h('p', { className: 'el-note' }, element.note)); }
+      if (element.num === '1') {
+        section.appendChild(h('p', { className: 'el-note', id: 'pregnancyNote', hidden: 'hidden' }, 'Not applicable: the patient is male, so \u201CNo\u201D is selected.'));
+      }
 
       element.groups.forEach(function (group) {
         var labelledBy = 'title-' + element.num;
+        var locked = group.key === EGFR_GROUP;
         if (group.sub) {
           labelledBy = 'sub-' + group.key;
           section.appendChild(h('h4', { className: 'sub-title', id: labelledBy }, group.sub + '. ' + group.title));
           if (group.note) { section.appendChild(h('p', { className: 'sub-note' }, group.note)); }
+        }
+        if (locked) {
+          section.appendChild(h('div', { className: 'egfr', id: 'egfrBox' },
+            h('label', { htmlFor: 'creatinine' }, 'Serum creatinine (mg/dL)'),
+            h('div', { className: 'egfr-row' },
+              h('input', { type: 'text', id: 'creatinine', name: 'creatinine', inputmode: 'decimal', maxlength: '8', autocomplete: 'off', placeholder: 'e.g. 0.9' }),
+              h('button', { type: 'button', className: 'btn', id: 'egfrBtn' }, 'Calculate eGFR')
+            ),
+            h('p', { className: 'egfr-out', id: 'egfrOut', role: 'status', 'aria-live': 'polite' }),
+            h('p', { className: 'egfr-note' }, 'The eGFR is calculated from the creatinine, the sex and the date of birth entered above, and the matching option below is selected automatically.')
+          ));
         }
         var box = h('div', { className: 'group', id: 'group-' + group.key, role: group.multi ? 'group' : 'radiogroup', 'aria-labelledby': labelledBy });
         inputs[group.key] = [];
         group.options.forEach(function (option) {
           var id = group.key + '-' + option.index;
           var input = h('input', { type: group.multi ? 'checkbox' : 'radio', name: group.key, id: id, value: String(option.index) });
+          if (locked) { input.disabled = true; }
           inputs[group.key].push(input);
-          box.appendChild(h('label', { className: 'opt', htmlFor: id },
+          box.appendChild(h('label', { className: locked ? 'opt is-locked' : 'opt', htmlFor: id },
             input,
             h('span', { className: 'opt-label' }, option.label),
             h('span', { className: 'opt-score' }, h('span', { className: 'sr-only' }, 'Risk score '), DAR.format(option.units))
@@ -773,10 +1021,6 @@ var DAR = (function () {
         });
         section.appendChild(box);
         if (group.multi) {
-          section.appendChild(h('div', { className: 'subtotal', id: 'subtotal-' + group.key },
-            h('span', null, 'Treatment score (sum of ticked treatments)'),
-            h('span', { className: 'subtotal-value', id: 'subtotalValue-' + group.key }, '0')
-          ));
           section.appendChild(h('div', { className: 'advisory', id: 'advisory-' + group.key, hidden: 'hidden', role: 'status' }));
         }
       });
@@ -806,15 +1050,144 @@ var DAR = (function () {
     });
   }
 
-  function jumpTo(group) {
-    var target = group.sub ? $('sub-' + group.key) : $('el-' + group.elementNum);
-    var first = inputs[group.key][0];
-    scrollToNode(target);
-    if (first) {
-      try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); }
+  /* A male patient cannot be pregnant: "No" is selected and "Yes" is switched off. */
+  function syncPregnancyWithSex() {
+    var male = $('sex-male').checked;
+    var yes = inputs.pregnancy[0], no = inputs.pregnancy[1];
+    if (male) {
+      yes.checked = false; yes.disabled = true;
+      if (!no.checked) { no.checked = true; pregnancyAuto = true; }
+    } else {
+      yes.disabled = false;
+      if (pregnancyAuto) { no.checked = false; pregnancyAuto = false; }
     }
+    $('pregnancyNote').hidden = !male;
   }
 
+  /* ----- eGFR from serum creatinine ----- */
+  function setEgfrMessage(text, isError) {
+    var out = $('egfrOut');
+    out.textContent = text;
+    setClass(out, 'is-error', !!isError);
+  }
+  function clearEgfr(message) {
+    egfrState = null;
+    inputs[EGFR_GROUP].forEach(function (input) { input.checked = false; });
+    setEgfrMessage(message || '', !!message);
+  }
+  function invalidateEgfr(message) { if (egfrState) { clearEgfr(message); } }
+
+  function calculateEgfr() {
+    var patient = readPatient();
+    if (patient.errors.sex || patient.errors.dob) {
+      clearEgfr('Select the sex and the date of birth in Patient details first.');
+      return false;
+    }
+    var text = tidy($('creatinine').value);
+    var scr = parseDecimal(text);
+    if (!text || isNaN(scr) || scr <= 0) {
+      clearEgfr('Enter the serum creatinine in mg/dL, for example 0.9.');
+      return false;
+    }
+    if (scr < MIN_CREATININE || scr > MAX_CREATININE) {
+      clearEgfr('Check the value: serum creatinine is expected between ' + MIN_CREATININE + ' and ' + MAX_CREATININE + ' mg/dL.');
+      return false;
+    }
+    var tenths = DAR.egfrTenths(patient.sex, patient.age, scr);
+    var index = DAR.egfrOptionIndex(tenths);
+    egfrState = { scr: scr, tenths: tenths, sex: patient.sex, age: patient.age };
+    inputs[EGFR_GROUP].forEach(function (input, i) { input.checked = i === index; });
+    var message = 'eGFR ' + DAR.formatTenths(tenths) + ' mL/min/1.73 m\u00B2 (' + patient.sex.toLowerCase() + ', ' + patient.age + ' years).';
+    if (patient.age < 18) { message += ' The CKD-EPI 2021 equation is validated for adults aged 18 and over.'; }
+    setEgfrMessage(message, false);
+    return true;
+  }
+
+  /* ----- What still stops the result from being shown ----- */
+  var PATIENT_FIELDS = [
+    { key: 'center', label: 'Health center', field: 'field-center', focus: function () { return (CENTERS.length && $('centerSelect').value !== OTHER) ? $('centerSelect') : $('centerOther'); } },
+    { key: 'name', label: 'Patient name', field: 'field-name', focus: function () { return $('patientName'); } },
+    { key: 'id', label: 'ID number', field: 'field-id', focus: function () { return $('patientId'); } },
+    { key: 'sex', label: 'Sex', field: 'field-sex', focus: function () { return $('sex-male'); } },
+    { key: 'dob', label: 'Date of birth', field: 'field-dob', focus: function () { return $('dobDay'); } }
+  ];
+
+  function collectProblems(patient, result) {
+    var problems = [];
+    PATIENT_FIELDS.forEach(function (f) {
+      if (patient.errors[f.key]) { problems.push({ label: f.label, target: $(f.field), focus: f.focus() }); }
+    });
+    result.missing.forEach(function (group) {
+      var isEgfr = group.key === EGFR_GROUP;
+      problems.push({
+        label: isEgfr ? group.num + ' (calculate eGFR)' : group.num,
+        title: group.title,
+        target: group.sub ? $('sub-' + group.key) : $('el-' + group.elementNum),
+        focus: isEgfr ? $('creatinine') : inputs[group.key][0]
+      });
+    });
+    return problems;
+  }
+
+  function paintProblems(patient, result) {
+    var show = triedSubmit;
+    PATIENT_FIELDS.forEach(function (f) {
+      var message = show ? patient.errors[f.key] : '';
+      var box = $('error-' + f.key);
+      box.textContent = message || '';
+      box.hidden = !message;
+      setClass($(f.field), 'is-missing', !!message);
+    });
+    DAR.ELEMENTS.forEach(function (element) {
+      var missing = show && element.groups.some(function (group) { return !result.byKey[group.key].answered; });
+      setClass($('el-' + element.num), 'is-missing', missing);
+      $('flag-' + element.num).hidden = !missing;
+    });
+    var problems = show ? collectProblems(patient, result) : [];
+    var list = $('problemsList');
+    clear(list);
+    problems.forEach(function (problem) {
+      var chip = h('button', { type: 'button', className: 'chip' }, problem.label);
+      if (problem.title) { chip.setAttribute('title', problem.title); chip.setAttribute('aria-label', 'Go to element ' + problem.label + ': ' + problem.title); }
+      chip.addEventListener('click', function () { scrollToNode(problem.target); focusQuietly(problem.focus); });
+      list.appendChild(chip);
+    });
+    $('problemsTitle').textContent = problems.length === 1 ? 'Complete this item, then press Submit again:' : 'Complete these ' + problems.length + ' items, then press Submit again:';
+    $('problems').hidden = problems.length === 0;
+    return problems;
+  }
+
+  /* ----- Paint the form from its current state (no score is shown here) ----- */
+  function paint() {
+    var result = DAR.compute(selection);
+    var patient = readPatient();
+    DAR.ELEMENTS.forEach(function (element) {
+      var done = element.groups.every(function (group) { return result.byKey[group.key].answered; });
+      setClass($('el-' + element.num), 'is-done', done);
+      $('status-' + element.num).textContent = done ? 'Answered' : 'Not answered';
+    });
+    DAR.GROUPS.forEach(function (group) {
+      inputs[group.key].forEach(function (input) { setClass(input.parentNode, 'is-selected', input.checked); });
+      if (group.multi) {
+        var advisory = $('advisory-' + group.key);
+        var conflicts = DAR.alternativeConflicts(result.byKey[group.key].items);
+        clear(advisory);
+        conflicts.forEach(function (pair) {
+          advisory.appendChild(h('p', null, 'Please check: \u201C' + pair[0].label + '\u201D and \u201C' + pair[1].label + '\u201D are both ticked. They are usually alternatives, and both scores are being added.'));
+        });
+        advisory.hidden = conflicts.length === 0;
+      }
+    });
+    setClass($('sex-male').parentNode, 'is-selected', $('sex-male').checked);
+    setClass($('sex-female').parentNode, 'is-selected', $('sex-female').checked);
+    $('ageHint').textContent = patient.dob ? 'Age: ' + patient.age + (patient.age === 1 ? ' year' : ' years') : '';
+    paintProblems(patient, result);
+    return { result: result, patient: patient };
+  }
+
+  function update() { readSelection(); return paint(); }
+
+  /* ----- Result dialog ----- */
   function numbered(list) {
     if (list.length === 1) { return list[0]; }
     return list.map(function (item, i) { return (i + 1) + '. ' + item; }).join(' ');
@@ -846,27 +1219,87 @@ var DAR = (function () {
     result.rows.forEach(function (row) {
       var group = row.group;
       var cell = h('th', { scope: 'row' }, h('span', { className: 'bd-title' }, group.num + '. ' + group.title));
-      if (!row.answered) {
-        cell.appendChild(h('span', { className: 'bd-choice is-empty' }, 'Not answered'));
-      } else {
-        row.items.forEach(function (option) {
-          var text = option.label;
-          if (group.multi && row.items.length > 1) { text += ' (' + DAR.format(option.units) + ')'; }
-          cell.appendChild(h('span', { className: 'bd-choice' }, text));
-        });
-      }
-      body.appendChild(h('tr', null, cell, h('td', { className: 'num' }, row.answered ? DAR.format(row.units) : '\u2013')));
+      row.items.forEach(function (option) {
+        var text = option.label;
+        if (group.multi && row.items.length > 1) { text += ' (' + DAR.format(option.units) + ')'; }
+        cell.appendChild(h('span', { className: 'bd-choice' }, text));
+      });
+      body.appendChild(h('tr', null, cell, h('td', { className: 'num' }, DAR.format(row.units))));
     });
   }
 
-  function summaryText(result) {
+  function patientLines(patient) {
+    return [
+      ['Health center', patient.center + (patient.governorate ? ' (' + patient.governorate + ')' : '')],
+      ['Patient name', patient.name],
+      ['ID number', patient.id],
+      ['Sex', patient.sex],
+      ['Date of birth', formatDate(patient.dob) + ' (' + patient.age + (patient.age === 1 ? ' year' : ' years') + ')'],
+      ['Creatinine / eGFR', egfrState ? egfrState.scr + ' mg/dL / ' + DAR.formatTenths(egfrState.tenths) + ' mL/min/1.73 m\u00B2' : '']
+    ];
+  }
+
+  function openResult(patient, result) {
+    lastPatient = patient;
+    lastResult = result;
+    var info = DAR.LEVELS[result.level];
+    var totalText = DAR.format(result.units);
+    var summary = $('patientSummary');
+    clear(summary);
+    patientLines(patient).forEach(function (line) {
+      summary.appendChild(h('div', null, h('dt', null, line[0] + ': '), h('dd', { dir: 'auto' }, line[1])));
+    });
+    $('resultDate').textContent = formatDate(today());
+    $('scoreValue').textContent = totalText;
+    $('totalCell').textContent = totalText;
+    $('verdict').setAttribute('data-level', result.level);
+    $('verdictTitle').textContent = info.name;
+    $('verdictSub').textContent = info.band;
+    var tiers = $('tiers').getElementsByTagName('li'), i;
+    for (i = 0; i < tiers.length; i++) { setClass(tiers[i], 'is-active', tiers[i].getAttribute('data-level') === result.level); }
+    var note = '';
+    if (result.units > DAR.MAX_LOW && result.units < 350) {
+      note = 'A total of ' + totalText + ' lies between the published bands 0 \u2013 3 and 3.5 \u2013 6. It is shown as moderate risk because it is above 3.';
+    } else if (result.units < 0) {
+      note = 'The total is below 0 because any type of CGM scores \u22120.5. It is shown as low risk.';
+    }
+    $('bandNote').textContent = note;
+    $('bandNote').hidden = !note;
+    fillAdvice(result.level);
+    fillBreakdown(result);
+    prepareSend(patient, result);
+    $('resultModal').hidden = false;
+    doc.body.classList.add('modal-open');
+    $('resultCard').scrollTop = 0;
+    focusQuietly($('resultCard'));
+  }
+
+  function closeResult() {
+    if ($('resultModal').hidden) { return; }
+    $('resultModal').hidden = true;
+    doc.body.classList.remove('modal-open');
+    focusQuietly($('submitBtn'));
+  }
+
+  function submit() {
+    var state = update();
+    triedSubmit = true;
+    var problems = paintProblems(state.patient, state.result);
+    if (problems.length) {
+      scrollToNode(problems[0].target);
+      focusQuietly(problems[0].focus);
+      return;
+    }
+    openResult(state.patient, state.result);
+  }
+
+  function summaryText(patient, result) {
     var info = DAR.LEVELS[result.level];
     var lines = [];
-    var ref = patientRef();
     lines.push('Ramadan DM Risk Calculator (IDF-DAR 2026)');
     lines.push('Ministry of Health, NCDs department');
-    lines.push('Assessment date: ' + formatDate(new Date()));
-    if (ref) { lines.push('Patient reference: ' + ref); }
+    lines.push('Assessment date: ' + formatDate(today()));
+    patientLines(patient).forEach(function (line) { lines.push(line[0] + ': ' + line[1]); });
     lines.push('');
     lines.push('Total risk score: ' + DAR.format(result.units, true));
     lines.push('Risk level: ' + info.name + ' (' + info.band + ')');
@@ -885,104 +1318,35 @@ var DAR = (function () {
     return lines.join('\n');
   }
 
-  /* ----- Paint the page from the current selection ----- */
-  function render() {
-    var result = DAR.compute(selection);
-    lastResult = result;
-    var totalText = DAR.format(result.units);
-    var answered = 0;
-
-    DAR.ELEMENTS.forEach(function (element) {
-      var done = element.groups.every(function (group) { return result.byKey[group.key].answered; });
-      if (done) { answered++; }
-      setClass($('el-' + element.num), 'is-done', done);
-      $('status-' + element.num).textContent = done ? 'Answered' : 'Not answered';
-    });
-    DAR.GROUPS.forEach(function (group) {
-      inputs[group.key].forEach(function (input) { setClass(input.parentNode, 'is-selected', input.checked); });
-      if (group.multi) {
-        var row = result.byKey[group.key];
-        $('subtotalValue-' + group.key).textContent = DAR.format(row.units);
-        var advisory = $('advisory-' + group.key);
-        var conflicts = DAR.alternativeConflicts(row.items);
-        clear(advisory);
-        conflicts.forEach(function (pair) {
-          advisory.appendChild(h('p', null, 'Please check: \u201C' + pair[0].label + '\u201D and \u201C' + pair[1].label + '\u201D are both ticked. They are usually alternatives, and both scores are being added.'));
-        });
-        advisory.hidden = conflicts.length === 0;
-      }
-    });
-
-    var progress = answered + ' of ' + TOTAL_ELEMENTS + ' elements answered';
-    $('scoreValue').textContent = totalText;
-    setClass($('scoreValue'), 'is-provisional', !result.complete);
-    $('scoreLabel').textContent = result.complete ? 'Total risk score' : 'Running total';
-    $('progressText').textContent = progress;
-    $('footProgress').textContent = progress;
-    $('progressFill').style.width = Math.round(answered / TOTAL_ELEMENTS * 100) + '%';
-    $('resultDate').textContent = formatDate(new Date());
-
-    var ref = patientRef();
-    $('refEcho').textContent = ref ? 'Patient reference: ' + ref : '';
-    $('refEcho').hidden = !ref;
-
-    var verdict = $('verdict');
-    var tiers = $('tiers').getElementsByTagName('li');
-    var i;
-    if (result.complete) {
-      var info = DAR.LEVELS[result.level];
-      verdict.setAttribute('data-level', result.level);
-      $('verdictTitle').textContent = info.name;
-      $('verdictSub').textContent = info.band;
-      fillAdvice(result.level);
-    } else {
-      verdict.setAttribute('data-level', 'pending');
-      $('verdictTitle').textContent = 'Risk level pending';
-      $('verdictSub').textContent = 'Answer all ' + TOTAL_ELEMENTS + ' elements to classify the risk.';
-    }
-    for (i = 0; i < tiers.length; i++) {
-      setClass(tiers[i], 'is-active', result.complete && tiers[i].getAttribute('data-level') === result.level);
-    }
-    $('advice').hidden = !result.complete;
-
-    var note = '';
-    if (result.complete && result.units > DAR.MAX_LOW && result.units < 350) {
-      note = 'A total of ' + totalText + ' lies between the published bands 0 \u2013 3 and 3.5 \u2013 6. It is shown as moderate risk because it is above 3.';
-    } else if (result.complete && result.units < 0) {
-      note = 'The total is below 0 because any type of CGM scores \u22120.5. It is shown as low risk.';
-    }
-    $('bandNote').textContent = note;
-    $('bandNote').hidden = !note;
-
-    var chips = $('missingChips');
-    clear(chips);
-    result.missing.forEach(function (group) {
-      var chip = h('button', { type: 'button', className: 'chip', 'aria-label': 'Go to element ' + group.num + ': ' + group.title, title: group.title }, group.num);
-      chip.addEventListener('click', function () { jumpTo(group); });
-      chips.appendChild(chip);
-    });
-    $('missing').hidden = result.complete;
-
-    fillBreakdown(result);
-    $('totalLabel').textContent = result.complete ? 'Total risk score' : 'Running total';
-    $('totalCell').textContent = totalText;
-
-    $('printBtn').disabled = !result.complete;
-    $('copyBtn').disabled = !result.complete;
-    $('actionNote').textContent = result.complete ? '' : 'Print and copy become available when all elements are answered.';
-
-    var dock = $('dock');
-    dock.setAttribute('data-level', result.complete ? result.level : 'pending');
-    $('dockScore').textContent = totalText;
-    $('dockTitle').textContent = result.complete ? DAR.LEVELS[result.level].name : 'Running total';
-    $('dockSub').textContent = result.complete ? DAR.LEVELS[result.level].band : answered + ' of ' + TOTAL_ELEMENTS + ' answered';
-    $('dockBtn').textContent = result.complete ? 'View result' : 'Next unanswered';
-  }
-
-  function update() { readSelection(); render(); }
-
+  /* Starts a new assessment. The health center is kept, since the next patient is normally at the same center. */
   function resetAll() {
+    if (SEND_URL && lastRecord && sendState === 'idle' && !resetArmed && !$('resultModal').hidden) {
+      resetArmed = true;
+      setNote('This assessment has not been sent. Press Reset again to discard it, or press Send data.', 'error');
+      return;
+    }
+    var keepSelect = $('centerSelect').value, keepOther = $('centerOther').value;
+    closeResult();
     form.reset();
+    assessmentId = '';
+    lastRecord = null;
+    sendState = 'idle';
+    sentSignature = '';
+    resetArmed = false;
+    $('accessCode').value = '';
+    $('codeRow').hidden = true;
+    setNote('', '');
+    $('centerSelect').value = keepSelect;
+    $('centerOther').value = keepOther;
+    showCenterOther();
+    egfrState = null;
+    pregnancyAuto = false;
+    triedSubmit = false;
+    lastResult = null;
+    lastPatient = null;
+    inputs.pregnancy[0].disabled = false;
+    setEgfrMessage('', false);
+    syncPregnancyWithSex();
     update();
     try { window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); }
     catch (e) { window.scrollTo(0, 0); }
@@ -1012,25 +1376,218 @@ var DAR = (function () {
     }
   }
 
-  /* On wide screens the result card stays in view while the form scrolls. Keep the whole card,
-     including its buttons, inside the window even before the page has been scrolled. */
-  var wideScreen = window.matchMedia ? window.matchMedia('(min-width:1000px)') : null;
-  var fitQueued = false;
-  function fitResultCard() {
-    fitQueued = false;
-    var card = $('resultCard');
-    if (!wideScreen || !wideScreen.matches) { card.style.maxHeight = ''; return; }
-    var top = Math.max($('result').getBoundingClientRect().top, 14);
-    card.style.maxHeight = Math.max(Math.floor(window.innerHeight - top - 14), 320) + 'px';
+  /* ----- Sending the assessment to the central register ----- */
+  function loadStore(key, fallback) {
+    try { var raw = window.localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
+    catch (e) { return fallback; }
   }
-  function queueFit() {
-    if (fitQueued) { return; }
-    fitQueued = true;
-    if (window.requestAnimationFrame) { window.requestAnimationFrame(fitResultCard); } else { window.setTimeout(fitResultCard, 16); }
+  function saveStore(key, value) {
+    try {
+      if (value === null) { window.localStorage.removeItem(key); } else { window.localStorage.setItem(key, JSON.stringify(value)); }
+      return true;
+    } catch (e) { return false; }
+  }
+  function setNote(text, kind) {
+    var note = $('actionNote');
+    note.textContent = text;
+    setClass(note, 'is-error', kind === 'error');
+    setClass(note, 'is-good', kind === 'good');
+  }
+  function newId() {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') { return window.crypto.randomUUID(); }
+    var id = Date.now().toString(16) + '-', i;
+    for (i = 0; i < 20; i++) { id += Math.floor(Math.random() * 16).toString(16); }
+    return id;
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* One row of the register: the patient details, every answer with its score, and the result. */
+  function buildRecord(patient, result) {
+    var now = new Date();
+    var answers = {};
+    result.rows.forEach(function (row) {
+      answers[row.group.key] = { text: row.items.map(function (option) { return option.label; }).join(' + '), score: row.units / 100 };
+    });
+    return {
+      id: assessmentId,
+      version: APP_VERSION,
+      assessedAt: now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
+      governorate: patient.governorate,
+      center: patient.center,
+      name: patient.name,
+      idNumber: patient.id,
+      sex: patient.sex,
+      dob: patient.dob.y + '-' + pad2(patient.dob.m) + '-' + pad2(patient.dob.d),
+      age: patient.age,
+      creatinine: egfrState ? egfrState.scr : '',
+      egfr: egfrState ? egfrState.tenths / 10 : '',
+      answers: answers,
+      total: result.units / 100,
+      level: DAR.LEVELS[result.level].name
+    };
+  }
+  function signature(record) {
+    var copy = JSON.parse(JSON.stringify(record));
+    delete copy.assessedAt;
+    return JSON.stringify(copy);
+  }
+
+  /* Records that could not be sent yet wait here, on this device only. */
+  function readQueue() {
+    var queue = loadStore(QUEUE_STORE, []);
+    return (queue && typeof queue.length === 'number' && typeof queue !== 'string') ? queue : [];
+  }
+  function enqueue(record) {
+    var queue = readQueue().filter(function (item) { return item && item.id !== record.id; });
+    queue.push(record);
+    return saveStore(QUEUE_STORE, queue);
+  }
+  function dequeue(id) {
+    var queue = readQueue().filter(function (item) { return item && item.id !== id; });
+    saveStore(QUEUE_STORE, queue.length ? queue : null);
+  }
+
+  /* Resolves with the register's answer ({ ok: true } or { ok: false, error }); rejects when it cannot be reached. */
+  function postRecord(code, record) {
+    if (typeof window.fetch !== 'function') { return Promise.reject(new Error('no fetch')); }
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller ? window.setTimeout(function () { controller.abort(); }, SEND_TIMEOUT) : null;
+    var options = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ code: code, record: record }), redirect: 'follow' };
+    if (controller) { options.signal = controller.signal; }
+    function done() { if (timer) { window.clearTimeout(timer); } }
+    return window.fetch(SEND_URL, options).then(function (response) {
+      if (!response.ok) { throw new Error('http ' + response.status); }
+      return response.json();
+    }).then(function (data) { done(); return data; }, function (error) { done(); throw error; });
+  }
+
+  function paintSend() {
+    if (!SEND_URL) { return; }
+    var button = $('sendBtn');
+    button.textContent = sendState === 'sending' ? 'Sending\u2026' : (sendState === 'sent' ? 'Sent' : (sendState === 'queued' ? 'Try sending again' : 'Send data'));
+    button.disabled = sendState === 'sending' || sendState === 'sent';
+  }
+  function paintPending(problem) {
+    if (!SEND_URL) { return; }
+    var count = readQueue().length;
+    var text = count === 1 ? '1 record on this device is waiting to be sent.' : count + ' records on this device are waiting to be sent.';
+    if (problem === 'no-code') { text += ' Open a result and press Send data to enter the access code.'; }
+    if (problem === 'bad-code') { text += ' The access code was not accepted: open a result and press Send data to enter it again.'; }
+    $('pendingText').textContent = text;
+    $('pendingBtn').hidden = !!problem;
+    $('pendingBar').hidden = count === 0;
+  }
+
+  /* Called each time the result dialog opens. */
+  function prepareSend(patient, result) {
+    setNote('', '');
+    resetArmed = false;
+    if (!SEND_URL) { return; }
+    if (!assessmentId) { assessmentId = newId(); }
+    lastRecord = buildRecord(patient, result);
+    var mark = signature(lastRecord);
+    if (sendState === 'sent' && mark !== sentSignature) { sendState = 'idle'; }
+    if (sendState === 'queued' && mark !== sentSignature) { if (enqueue(lastRecord)) { sentSignature = mark; } }
+    if (sendState === 'sent') { setNote('This assessment has already been sent.', 'good'); }
+    if (sendState === 'queued') { setNote('This assessment is kept on this device and will be sent when the internet is available.', ''); }
+    $('codeRow').hidden = sendState === 'sent' || !!loadStore(CODE_STORE, '');
+    paintSend();
+  }
+
+  function sendCurrent() {
+    if (!SEND_URL || !lastRecord || sendState === 'sending' || sendState === 'sent') { return; }
+    resetArmed = false;
+    var code = tidy($('accessCode').value) || loadStore(CODE_STORE, '');
+    if (!code) {
+      $('codeRow').hidden = false;
+      setNote('Enter the access code given by the NCDs department, then press Send data.', 'error');
+      focusQuietly($('accessCode'));
+      return;
+    }
+    var record = lastRecord;
+    var mark = signature(record);
+    sendState = 'sending';
+    paintSend();
+    setNote('Sending\u2026', '');
+    postRecord(code, record).then(function (data) {
+      var current = lastRecord === record;
+      if (data && data.ok) {
+        saveStore(CODE_STORE, code);
+        dequeue(record.id);
+        if (current) {
+          sendState = 'sent';
+          sentSignature = mark;
+          $('accessCode').value = '';
+          $('codeRow').hidden = true;
+          setNote(data.updated ? 'Sent. The earlier record of this assessment was replaced.' : 'Sent. The record is saved in the central register.', 'good');
+        }
+        paintSend();
+        paintPending();
+        flushQueue();
+      } else if (data && data.error === 'code') {
+        saveStore(CODE_STORE, null);
+        if (current) {
+          sendState = 'idle';
+          $('accessCode').value = '';
+          $('codeRow').hidden = false;
+          setNote('The access code is not correct. Type it again and press Send data.', 'error');
+          focusQuietly($('accessCode'));
+        }
+        paintSend();
+        paintPending(readQueue().length ? 'bad-code' : '');
+      } else {
+        if (current) { sendState = 'idle'; setNote('The register did not accept the record. Try again in a moment.', 'error'); }
+        paintSend();
+      }
+    }, function () {
+      var kept = enqueue(record);
+      saveStore(CODE_STORE, code);
+      if (lastRecord === record) {
+        sendState = kept ? 'queued' : 'idle';
+        if (kept) { sentSignature = mark; }
+        setNote(kept
+          ? 'No connection to the register. The record is kept on this device and will be sent automatically when the internet is available.'
+          : 'No connection to the register, and this browser cannot keep the record. Leave this window open and press Send data again when the internet is available.', kept ? '' : 'error');
+      }
+      paintSend();
+      paintPending();
+    });
+  }
+
+  /* Sends the waiting records one by one; stops quietly while there is no connection. */
+  function flushQueue() {
+    if (!SEND_URL || flushing) { return; }
+    var queue = readQueue();
+    if (!queue.length) { paintPending(); return; }
+    var code = loadStore(CODE_STORE, '');
+    if (!code) { paintPending('no-code'); return; }
+    if (navigator.onLine === false) { paintPending(); return; }
+    var record = queue[0];
+    flushing = true;
+    postRecord(code, record).then(function (data) {
+      flushing = false;
+      if (data && data.ok) {
+        dequeue(record.id);
+        if (lastRecord && lastRecord.id === record.id && sendState === 'queued') {
+          sendState = 'sent';
+          setNote('Sent. The record is saved in the central register.', 'good');
+          paintSend();
+        }
+        paintPending();
+        flushQueue();
+      } else if (data && data.error === 'code') {
+        saveStore(CODE_STORE, null);
+        paintPending('bad-code');
+      } else {
+        paintPending();
+      }
+    }, function () { flushing = false; paintPending(); });
   }
 
   /* ----- Wiring ----- */
+  buildPatientFields();
   buildForm();
+  restoreCenter();
 
   form.addEventListener('submit', function (event) { event.preventDefault(); });
   form.addEventListener('change', function (event) {
@@ -1038,31 +1595,73 @@ var DAR = (function () {
     if (target && target.name && DAR.GROUP_BY_KEY[target.name]) {
       var group = DAR.GROUP_BY_KEY[target.name];
       if (group.multi && target.checked) { enforceExclusive(group, Number(target.value)); }
+      if (group.key === 'pregnancy') { pregnancyAuto = false; }
+    }
+    if (target && target.name === 'sex') {
+      syncPregnancyWithSex();
+      invalidateEgfr('The sex was changed. Press Calculate eGFR again.');
+    }
+    if (target && (target.id === 'dobDay' || target.id === 'dobMonth' || target.id === 'dobYear')) {
+      invalidateEgfr('The date of birth was changed. Press Calculate eGFR again.');
+    }
+    if (target && (target.id === 'centerSelect' || target.id === 'centerOther')) {
+      showCenterOther();
+      saveCenter();
+      if (target.id === 'centerSelect' && target.value === OTHER) { focusQuietly($('centerOther')); }
     }
     update();
   });
-  $('patientRef').addEventListener('input', update);
-  $('resetBtn').addEventListener('click', resetAll);
-  $('resetBottom').addEventListener('click', resetAll);
-  $('printBtn').addEventListener('click', function () {
-    if (lastResult && lastResult.complete) { window.print(); }
+  form.addEventListener('input', function (event) {
+    var target = event.target;
+    if (!target) { return; }
+    if (target.id === 'creatinine') { invalidateEgfr('The creatinine value was changed. Press Calculate eGFR again.'); update(); }
+    else if (target.id === 'patientId') {
+      var digits = latinDigits(target.value).replace(/\D/g, '').slice(0, ID_DIGITS);
+      if (digits !== target.value) { target.value = digits; }
+      if (triedSubmit) { update(); }
+    }
+    else if (target.id === 'patientName' || target.id === 'centerOther') { if (triedSubmit) { update(); } }
   });
+  $('creatinine').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); calculateEgfr(); update(); }
+  });
+  $('egfrBtn').addEventListener('click', function () { calculateEgfr(); update(); });
+  $('submitBtn').addEventListener('click', submit);
+  $('editBtn').addEventListener('click', closeResult);
+  $('resetBtn').addEventListener('click', resetAll);
+  $('printBtn').addEventListener('click', function () { if (lastResult) { window.print(); } });
   $('copyBtn').addEventListener('click', function () {
-    if (!lastResult || !lastResult.complete) { return; }
-    copyText(summaryText(lastResult), function (ok) {
-      $('actionNote').textContent = ok ? 'Summary copied to the clipboard.' : 'Copying is not available in this browser. Use Print or save as PDF instead.';
+    if (!lastResult) { return; }
+    copyText(summaryText(lastPatient, lastResult), function (ok) {
+      setNote(ok ? 'Summary copied to the clipboard.' : 'Copying is not available in this browser. Use Print or save as PDF instead.', ok ? '' : 'error');
     });
   });
-  $('dockBtn').addEventListener('click', function () {
-    if (lastResult && !lastResult.complete) { jumpTo(lastResult.missing[0]); }
-    else { scrollToNode($('result')); }
+  doc.addEventListener('keydown', function (event) {
+    if ((event.key === 'Escape' || event.key === 'Esc') && !$('resultModal').hidden) { closeResult(); }
   });
-  window.addEventListener('pageshow', update);
-  window.addEventListener('scroll', queueFit, { passive: true });
-  window.addEventListener('resize', queueFit);
+  /* Keep keyboard focus inside the open dialog. */
+  doc.addEventListener('focusin', function (event) {
+    if ($('resultModal').hidden) { return; }
+    if (!$('resultCard').contains(event.target)) { focusQuietly($('resultCard')); }
+  });
+  window.addEventListener('pageshow', function () { syncPregnancyWithSex(); showCenterOther(); update(); });
 
+  $('sendBtn').addEventListener('click', sendCurrent);
+  $('accessCode').addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') { event.preventDefault(); sendCurrent(); }
+  });
+  $('pendingBtn').addEventListener('click', flushQueue);
+  window.addEventListener('online', flushQueue);
+  if (SEND_URL) {
+    $('sendBtn').hidden = false;
+    $('printBtn').className = 'btn';
+    $('dataNote').hidden = false;
+    paintSend();
+    flushQueue();
+  }
+
+  syncPregnancyWithSex();
   update();
-  fitResultCard();
 })();
 </script>
 <script>
@@ -1072,6 +1671,15 @@ var DAR = (function () {
   var host = location.hostname;
   var allowed = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
   if (!allowed || !('serviceWorker' in navigator)) { return; }
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloaded = false;
+  /* When an updated version takes over and nothing has been entered yet, show it at once. */
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadController || reloaded) { return; }
+    var typed = ['patientName', 'patientId', 'creatinine'].some(function (id) { var el = document.getElementById(id); return !!(el && el.value); });
+    var ticked = document.querySelector('#riskForm input:checked');
+    if (!typed && !ticked) { reloaded = true; location.reload(); }
+  });
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('service-worker.js').then(function () {
       return navigator.serviceWorker.ready;
