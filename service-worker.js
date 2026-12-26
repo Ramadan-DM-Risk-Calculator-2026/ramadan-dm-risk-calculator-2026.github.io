@@ -1,7 +1,7 @@
 /* Ramadan DM Risk Calculator (IDF-DAR 2026): offline support.
    The page is answered from the copy saved on the device, and that copy is refreshed in the
    background whenever a connection is available. Change VERSION when the files change. */
-var VERSION = '2026-2';
+var VERSION = '2026-3';
 var CACHE = 'ramadan-dm-risk-' + VERSION;
 var FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

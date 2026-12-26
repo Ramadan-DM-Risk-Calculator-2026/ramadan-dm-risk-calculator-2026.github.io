@@ -270,7 +270,9 @@ noscript p{max-width:900px;margin:16px auto;padding:12px 16px;background:var(--h
   .result-head{padding:0}
   .result-head h2{font-size:13pt}
   .result-date{font-size:9.5pt}
-  .patient-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin:4px 0 0;padding:4px 8px;font-size:9.5pt;background:#fff}
+  .patient-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 18px;margin:4px 0 0;padding:4px 8px;font-size:9.5pt;background:#fff}
+  .patient-summary div{grid-column:span 2}
+  .patient-summary .ps-id,.patient-summary .ps-sex{grid-column:span 1}
   .score-row{margin:6px 0 0}
   .score-block{min-width:36mm;padding-right:10px}
   .score-label{font-size:8pt}
@@ -336,10 +338,15 @@ noscript p{max-width:900px;margin:16px auto;padding:12px 16px;background:var(--h
   <form class="sheet" id="riskForm" autocomplete="off" novalidate onsubmit="return false;">
 
     <div class="sheet-head">
-      <h2>Patient details</h2>
+      <h2>Doctor and patient details</h2>
       <span class="col-label">All fields required</span>
     </div>
     <div class="fields" id="patientFields">
+      <div class="field field-wide" id="field-doctor">
+        <label for="doctorName">Doctor name</label>
+        <input type="text" id="doctorName" name="doctorName" maxlength="80" autocomplete="off" spellcheck="false" dir="auto" placeholder="Name of the doctor who enters this assessment">
+        <p class="field-error" id="error-doctor" hidden></p>
+      </div>
       <div class="field field-wide" id="field-center">
         <label for="centerSelect" id="centerLabel">Health center</label>
         <select id="centerSelect" name="centerSelect" hidden></select>
@@ -819,13 +826,14 @@ var DAR = (function () {
   var ID_DIGITS = 9;
   var MIN_CREATININE = 0.1, MAX_CREATININE = 25;
   var CENTER_STORE = 'dar2026.center';
+  var DOCTOR_STORE = 'dar2026.doctor';
 
   /* Central register of the NCDs department (a private Google Sheet). Empty = sending is switched off.
      The access code is never written in this page: staff type it and the register checks it. */
   var SEND_URL = 'https://script.google.com/macros/s/AKfycbyZBrZiW8LQdA0_fOL9RKY-60JfH69vD8uPgqPA2E2rH5m2E4kJTLwCMcP-RpKMh7yb-A/exec';
   var CODE_STORE = 'dar2026.code';
   var QUEUE_STORE = 'dar2026.queue';
-  var APP_VERSION = '2026-2';
+  var APP_VERSION = '2026-3';
   var SEND_TIMEOUT = 25000;
   var assessmentId = '';    /* one id per assessment, kept until Reset: a corrected result replaces its own row */
   var lastRecord = null;
@@ -943,9 +951,23 @@ var DAR = (function () {
     showCenterOther();
   }
 
-  /* Reads and checks the patient details. errors: field key -> message. */
+  /* The doctor's name is typed once and then stays on this device, like the health center. */
+  function saveDoctor() {
+    try { window.localStorage.setItem(DOCTOR_STORE, JSON.stringify(tidy($('doctorName').value))); }
+    catch (e) { /* remembering the doctor is optional */ }
+  }
+  function restoreDoctor() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(DOCTOR_STORE) || 'null');
+      if (typeof saved === 'string') { $('doctorName').value = saved.slice(0, 80); }
+    } catch (e) { /* remembering the doctor is optional */ }
+  }
+
+  /* Reads and checks the doctor and patient details. errors: field key -> message. */
   function readPatient() {
-    var p = { center: '', governorate: '', name: '', id: '', sex: '', dob: null, age: null, errors: {} };
+    var p = { doctor: '', center: '', governorate: '', name: '', id: '', sex: '', dob: null, age: null, errors: {} };
+    p.doctor = tidy($('doctorName').value);
+    if (p.doctor.length < 2) { p.errors.doctor = 'Enter the doctor name.'; }
     var select = $('centerSelect').value, other = tidy($('centerOther').value);
     if (CENTERS.length) {
       if (!select) { p.errors.center = 'Select the health center.'; }
@@ -1080,7 +1102,7 @@ var DAR = (function () {
   function calculateEgfr() {
     var patient = readPatient();
     if (patient.errors.sex || patient.errors.dob) {
-      clearEgfr('Select the sex and the date of birth in Patient details first.');
+      clearEgfr('Select the sex and the date of birth in the patient details first.');
       return false;
     }
     var text = tidy($('creatinine').value);
@@ -1105,6 +1127,7 @@ var DAR = (function () {
 
   /* ----- What still stops the result from being shown ----- */
   var PATIENT_FIELDS = [
+    { key: 'doctor', label: 'Doctor name', field: 'field-doctor', focus: function () { return $('doctorName'); } },
     { key: 'center', label: 'Health center', field: 'field-center', focus: function () { return (CENTERS.length && $('centerSelect').value !== OTHER) ? $('centerSelect') : $('centerOther'); } },
     { key: 'name', label: 'Patient name', field: 'field-name', focus: function () { return $('patientName'); } },
     { key: 'id', label: 'ID number', field: 'field-id', focus: function () { return $('patientId'); } },
@@ -1230,12 +1253,13 @@ var DAR = (function () {
 
   function patientLines(patient) {
     return [
-      ['Health center', patient.center + (patient.governorate ? ' (' + patient.governorate + ')' : '')],
-      ['Patient name', patient.name],
-      ['ID number', patient.id],
-      ['Sex', patient.sex],
-      ['Date of birth', formatDate(patient.dob) + ' (' + patient.age + (patient.age === 1 ? ' year' : ' years') + ')'],
-      ['Creatinine / eGFR', egfrState ? egfrState.scr + ' mg/dL / ' + DAR.formatTenths(egfrState.tenths) + ' mL/min/1.73 m\u00B2' : '']
+      ['Doctor name', patient.doctor, 'doctor'],
+      ['Health center', patient.center + (patient.governorate ? ' (' + patient.governorate + ')' : ''), 'center'],
+      ['Patient name', patient.name, 'name'],
+      ['ID number', patient.id, 'id'],
+      ['Sex', patient.sex, 'sex'],
+      ['Date of birth', formatDate(patient.dob) + ' (' + patient.age + (patient.age === 1 ? ' year' : ' years') + ')', 'dob'],
+      ['Creatinine / eGFR', egfrState ? egfrState.scr + ' mg/dL / ' + DAR.formatTenths(egfrState.tenths) + ' mL/min/1.73 m\u00B2' : '', 'egfr']
     ];
   }
 
@@ -1247,7 +1271,7 @@ var DAR = (function () {
     var summary = $('patientSummary');
     clear(summary);
     patientLines(patient).forEach(function (line) {
-      summary.appendChild(h('div', null, h('dt', null, line[0] + ': '), h('dd', { dir: 'auto' }, line[1])));
+      summary.appendChild(h('div', { className: 'ps-' + line[2] }, h('dt', null, line[0] + ': '), h('dd', { dir: 'auto' }, line[1])));
     });
     $('resultDate').textContent = formatDate(today());
     $('scoreValue').textContent = totalText;
@@ -1318,14 +1342,14 @@ var DAR = (function () {
     return lines.join('\n');
   }
 
-  /* Starts a new assessment. The health center is kept, since the next patient is normally at the same center. */
+  /* Starts a new assessment. The doctor and the health center are kept, since the next patient is normally seen by the same doctor at the same center. */
   function resetAll() {
     if (SEND_URL && lastRecord && sendState === 'idle' && !resetArmed && !$('resultModal').hidden) {
       resetArmed = true;
       setNote('This assessment has not been sent. Press Reset again to discard it, or press Send data.', 'error');
       return;
     }
-    var keepSelect = $('centerSelect').value, keepOther = $('centerOther').value;
+    var keepSelect = $('centerSelect').value, keepOther = $('centerOther').value, keepDoctor = $('doctorName').value;
     closeResult();
     form.reset();
     assessmentId = '';
@@ -1338,6 +1362,7 @@ var DAR = (function () {
     setNote('', '');
     $('centerSelect').value = keepSelect;
     $('centerOther').value = keepOther;
+    $('doctorName').value = keepDoctor;
     showCenterOther();
     egfrState = null;
     pregnancyAuto = false;
@@ -1412,6 +1437,7 @@ var DAR = (function () {
       id: assessmentId,
       version: APP_VERSION,
       assessedAt: now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate()) + ' ' + pad2(now.getHours()) + ':' + pad2(now.getMinutes()),
+      doctor: patient.doctor,
       governorate: patient.governorate,
       center: patient.center,
       name: patient.name,
@@ -1588,6 +1614,7 @@ var DAR = (function () {
   buildPatientFields();
   buildForm();
   restoreCenter();
+  restoreDoctor();
 
   form.addEventListener('submit', function (event) { event.preventDefault(); });
   form.addEventListener('change', function (event) {
@@ -1609,6 +1636,7 @@ var DAR = (function () {
       saveCenter();
       if (target.id === 'centerSelect' && target.value === OTHER) { focusQuietly($('centerOther')); }
     }
+    if (target && target.id === 'doctorName') { saveDoctor(); }
     update();
   });
   form.addEventListener('input', function (event) {
@@ -1620,6 +1648,7 @@ var DAR = (function () {
       if (digits !== target.value) { target.value = digits; }
       if (triedSubmit) { update(); }
     }
+    else if (target.id === 'doctorName') { saveDoctor(); if (triedSubmit) { update(); } }
     else if (target.id === 'patientName' || target.id === 'centerOther') { if (triedSubmit) { update(); } }
   });
   $('creatinine').addEventListener('keydown', function (event) {
@@ -1678,7 +1707,9 @@ var DAR = (function () {
     if (!hadController || reloaded) { return; }
     var typed = ['patientName', 'patientId', 'creatinine'].some(function (id) { var el = document.getElementById(id); return !!(el && el.value); });
     var ticked = document.querySelector('#riskForm input:checked');
-    if (!typed && !ticked) { reloaded = true; location.reload(); }
+    var active = document.activeElement;
+    var typing = !!(active && active.id === 'doctorName');   /* the doctor is in the middle of typing a name */
+    if (!typed && !ticked && !typing) { reloaded = true; location.reload(); }
   });
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('service-worker.js').then(function () {
